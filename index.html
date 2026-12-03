@@ -1652,7 +1652,8 @@
   let editingWordId = null;
   let customConfirmResolver = null;
   let nextQuestionTimer = null;
-  let suppressNextCardTap = false;
+  let isCardSwiping = false;
+  let cardSwipeBusy = false;
 
   function openCustomConfirm(title, message) {
     return new Promise((resolve) => {
@@ -3146,10 +3147,7 @@
   }
 
   function handleCardTapFlip(event) {
-    if (suppressNextCardTap) {
-      suppressNextCardTap = false;
-      return;
-    }
+    if (isCardSwiping || cardSwipeBusy) return;
     if (event.target.closest('.fc-mark-bar') || event.target.closest('.fc-audio-corner-btn')) {
       return;
     }
@@ -3192,66 +3190,43 @@
     const swipeLayer = document.getElementById('flashcard-swipe-layer');
     if (!scene || !swipeLayer) return;
 
-    let startX = 0, startY = 0;
-    let dx = 0, dy = 0;
-    let isDragging = false;
-    let isHorizontalSwipe = false;
-    let isTransitioning = false;
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
 
-    function computeDiagonalUpTransform(moveX, moveY) {
-      const absX = Math.abs(moveX);
-      const liftY = -Math.min(absX * 0.24, 52) + (moveY * 0.25);
-      const rotateDeg = moveX / 18;
-      return { x: moveX, y: liftY, deg: rotateDeg };
-    }
-
-    function onPointerDown(clientX, clientY, target) {
-      if (isTransitioning || fcDeck.length === 0) return;
+    function startDrag(x, y, target) {
+      if (cardSwipeBusy || fcDeck.length === 0) return;
       if (target.closest('.fc-mark-bar') || target.closest('.fc-audio-corner-btn')) return;
-
-      isDragging = true;
-      isHorizontalSwipe = false;
-      suppressNextCardTap = false;
-      startX = clientX;
-      startY = clientY;
+      isCardSwiping = false;
+      startX = x;
+      startY = y;
       dx = 0;
-      dy = 0;
       swipeLayer.classList.remove('spring-back', 'fly-out');
     }
 
-    function onPointerMove(clientX, clientY) {
-      if (!isDragging) return;
-      dx = clientX - startX;
-      dy = clientY - startY;
-
-      if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        isHorizontalSwipe = true;
+    function moveDrag(x, y) {
+      if (cardSwipeBusy) return;
+      const moveX = x - startX;
+      const moveY = y - startY;
+      if (Math.abs(moveX) > 22 && Math.abs(moveX) > Math.abs(moveY) * 1.15) {
+        isCardSwiping = true;
+        dx = moveX;
+        const liftY = -Math.min(Math.abs(dx) * 0.24, 52);
+        const deg = dx / 18;
+        swipeLayer.style.transform = `translate3d(${dx}px, ${liftY}px, 0px) rotate(${deg}deg)`;
       }
-
-      if (!isHorizontalSwipe) return;
-
-      const t = computeDiagonalUpTransform(dx, dy);
-      swipeLayer.style.transform = `translate3d(${t.x}px, ${t.y}px, 0px) rotate(${t.deg}deg)`;
     }
 
-    function onPointerUp() {
-      if (!isDragging) return;
-      isDragging = false;
-
-      if (!isHorizontalSwipe) {
+    function endDrag() {
+      if (!isCardSwiping) {
         resetSwipeLayerPosition(false);
         return;
       }
-
-      suppressNextCardTap = true;
-      setTimeout(() => { suppressNextCardTap = false; }, 120);
-
-      const threshold = 72;
+      const threshold = 65;
       if (Math.abs(dx) >= threshold) {
-        isTransitioning = true;
+        cardSwipeBusy = true;
         const goNext = dx < 0;
-        const dir = dx < 0 ? -1 : 1;
-
+        const dir = goNext ? -1 : 1;
         swipeLayer.classList.remove('spring-back');
         swipeLayer.classList.add('fly-out');
         swipeLayer.style.transform = `translate3d(${dir * 340}px, -85px, 0px) rotate(${dir * 18}deg)`;
@@ -3260,44 +3235,39 @@
         setTimeout(() => {
           if (goNext) nextCard();
           else prevCard();
-          isTransitioning = false;
-        }, 230);
+          cardSwipeBusy = false;
+          isCardSwiping = false;
+        }, 220);
       } else {
         resetSwipeLayerPosition(true);
+        setTimeout(() => { isCardSwiping = false; }, 80);
       }
     }
 
     scene.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      onPointerDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
     }, { passive: true });
 
     scene.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-      if (isHorizontalSwipe && e.cancelable) e.preventDefault();
+      if (e.touches.length === 1) {
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        if (isCardSwiping && e.cancelable) e.preventDefault();
+      }
     }, { passive: false });
 
-    scene.addEventListener('touchend', () => onPointerUp());
+    scene.addEventListener('touchend', endDrag);
     scene.addEventListener('touchcancel', () => {
-      isDragging = false;
+      isCardSwiping = false;
       resetSwipeLayerPosition(true);
     });
 
     scene.addEventListener('mousedown', (e) => {
-      if (e.button !== 0) return;
-      onPointerDown(e.clientX, e.clientY, e.target);
+      if (e.button === 0) startDrag(e.clientX, e.clientY, e.target);
     });
-
     window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      onPointerMove(e.clientX, e.clientY);
+      if (e.buttons === 1) moveDrag(e.clientX, e.clientY);
     });
-
-    window.addEventListener('mouseup', () => {
-      if (!isDragging) return;
-      onPointerUp();
-    });
+    window.addEventListener('mouseup', endDrag);
   })();
 
   function downloadCsvTemplate() {
@@ -4005,6 +3975,91 @@
     saveToStorage(true);
     renderHistoryList();
   }
+
+  (function setupFlashcardSwipeGesture() {
+    const scene = document.getElementById('flashcard-scene');
+    const swipeLayer = document.getElementById('flashcard-swipe-layer');
+    if (!scene || !swipeLayer) return;
+
+    let startX = 0;
+    let startY = 0;
+    let dx = 0;
+
+    function startDrag(x, y, target) {
+      if (cardSwipeBusy || fcDeck.length === 0) return;
+      if (target.closest('.fc-mark-bar') || target.closest('.fc-audio-corner-btn')) return;
+      isCardSwiping = false;
+      startX = x;
+      startY = y;
+      dx = 0;
+      swipeLayer.classList.remove('spring-back', 'fly-out');
+    }
+
+    function moveDrag(x, y) {
+      if (cardSwipeBusy) return;
+      const moveX = x - startX;
+      const moveY = y - startY;
+      if (Math.abs(moveX) > 22 && Math.abs(moveX) > Math.abs(moveY) * 1.15) {
+        isCardSwiping = true;
+        dx = moveX;
+        const liftY = -Math.min(Math.abs(dx) * 0.24, 52);
+        const deg = dx / 18;
+        swipeLayer.style.transform = `translate3d(${dx}px, ${liftY}px, 0px) rotate(${deg}deg)`;
+      }
+    }
+
+    function endDrag() {
+      if (!isCardSwiping) {
+        resetSwipeLayerPosition(false);
+        return;
+      }
+      const threshold = 65;
+      if (Math.abs(dx) >= threshold) {
+        cardSwipeBusy = true;
+        const goNext = dx < 0;
+        const dir = goNext ? -1 : 1;
+        swipeLayer.classList.remove('spring-back');
+        swipeLayer.classList.add('fly-out');
+        swipeLayer.style.transform = `translate3d(${dir * 340}px, -85px, 0px) rotate(${dir * 18}deg)`;
+        swipeLayer.style.opacity = '0';
+
+        setTimeout(() => {
+          if (goNext) nextCard();
+          else prevCard();
+          cardSwipeBusy = false;
+          isCardSwiping = false;
+        }, 220);
+      } else {
+        resetSwipeLayerPosition(true);
+        setTimeout(() => { isCardSwiping = false; }, 80);
+      }
+    }
+
+    scene.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+
+    scene.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        if (isCardSwiping && e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+
+    scene.addEventListener('touchend', endDrag);
+    scene.addEventListener('touchcancel', () => {
+      isCardSwiping = false;
+      resetSwipeLayerPosition(true);
+    });
+
+    scene.addEventListener('mousedown', (e) => {
+      if (e.button === 0) startDrag(e.clientX, e.clientY, e.target);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (e.buttons === 1) moveDrag(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', endDrag);
+  })();
 
   (function setupMobileTouchDrag() {
     let pressTimer = null;
