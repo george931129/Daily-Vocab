@@ -636,7 +636,6 @@
     .sym-unfamiliar { color: var(--morandi-yellow); }
     .sym-strange { color: var(--morandi-red); }
 
-    /* 單字卡：支援左下/右下斜上滑動 + Q 彈回彈 + 正反面流暢翻面 */
     .flashcard-scene {
       width: 100%;
       height: 330px;
@@ -1252,7 +1251,7 @@
       <div class="flashcard-scene" id="flashcard-scene">
         <div class="flashcard-swipe-layer" id="flashcard-swipe-layer">
           <div class="flashcard" id="flashcard-el">
-            <div class="card-face card-front" id="fc-front-face">
+            <div class="card-face card-front" id="fc-front-face" onclick="handleCardTapFlip(event)">
               <button type="button" class="fc-audio-corner-btn" title="播放發音" onclick="event.stopPropagation(); speakCurrentCard();">♫</button>
 
               <div class="fc-word" id="fc-en">apple</div>
@@ -1267,7 +1266,7 @@
 
               <div class="fc-hint">左右滑動切卡・點一下翻面</div>
             </div>
-            <div class="card-face card-back">
+            <div class="card-face card-back" onclick="handleCardTapFlip(event)">
               <div class="fc-zh" id="fc-zh">蘋果</div>
               <div class="fc-hint">左右滑動切卡・點一下翻回正面</div>
             </div>
@@ -1653,6 +1652,7 @@
   let editingWordId = null;
   let customConfirmResolver = null;
   let nextQuestionTimer = null;
+  let suppressNextCardTap = false;
 
   function openCustomConfirm(title, message) {
     return new Promise((resolve) => {
@@ -3145,9 +3145,22 @@
     }
   }
 
+  function handleCardTapFlip(event) {
+    if (suppressNextCardTap) {
+      suppressNextCardTap = false;
+      return;
+    }
+    if (event.target.closest('.fc-mark-bar') || event.target.closest('.fc-audio-corner-btn')) {
+      return;
+    }
+    flipCard();
+  }
+
   function flipCard() {
     if (fcDeck.length === 0) return;
-    document.getElementById('flashcard-el').classList.toggle('is-flipped');
+    const cardEl = document.getElementById('flashcard-el');
+    if (!cardEl) return;
+    cardEl.classList.toggle('is-flipped');
   }
 
   function nextCard() {
@@ -3174,7 +3187,6 @@
     speakWord(fcDeck[fcIndex].en);
   }
 
-  // 單字卡翻面與左右斜上滑動（容錯短按翻正反面）
   (function setupFlashcardSwipeGesture() {
     const scene = document.getElementById('flashcard-scene');
     const swipeLayer = document.getElementById('flashcard-swipe-layer');
@@ -3183,13 +3195,12 @@
     let startX = 0, startY = 0;
     let dx = 0, dy = 0;
     let isDragging = false;
-    let isSwipeMoving = false;
+    let isHorizontalSwipe = false;
     let isTransitioning = false;
-    let pointerDownTime = 0;
 
     function computeDiagonalUpTransform(moveX, moveY) {
       const absX = Math.abs(moveX);
-      const liftY = -Math.min(absX * 0.24, 52) + (moveY * 0.3);
+      const liftY = -Math.min(absX * 0.24, 52) + (moveY * 0.25);
       const rotateDeg = moveX / 18;
       return { x: moveX, y: liftY, deg: rotateDeg };
     }
@@ -3199,8 +3210,8 @@
       if (target.closest('.fc-mark-bar') || target.closest('.fc-audio-corner-btn')) return;
 
       isDragging = true;
-      isSwipeMoving = false;
-      pointerDownTime = Date.now();
+      isHorizontalSwipe = false;
+      suppressNextCardTap = false;
       startX = clientX;
       startY = clientY;
       dx = 0;
@@ -3212,8 +3223,12 @@
       if (!isDragging) return;
       dx = clientX - startX;
       dy = clientY - startY;
-      if (Math.abs(dx) > 12) isSwipeMoving = true;
-      if (!isSwipeMoving) return;
+
+      if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        isHorizontalSwipe = true;
+      }
+
+      if (!isHorizontalSwipe) return;
 
       const t = computeDiagonalUpTransform(dx, dy);
       swipeLayer.style.transform = `translate3d(${t.x}px, ${t.y}px, 0px) rotate(${t.deg}deg)`;
@@ -3223,27 +3238,23 @@
       if (!isDragging) return;
       isDragging = false;
 
-      const elapsed = Date.now() - pointerDownTime;
-      const totalDist = Math.hypot(dx, dy);
-
-      if (!isSwipeMoving && totalDist <= 12 && elapsed < 650) {
+      if (!isHorizontalSwipe) {
         resetSwipeLayerPosition(false);
-        flipCard();
         return;
       }
+
+      suppressNextCardTap = true;
+      setTimeout(() => { suppressNextCardTap = false; }, 120);
 
       const threshold = 72;
       if (Math.abs(dx) >= threshold) {
         isTransitioning = true;
         const goNext = dx < 0;
         const dir = dx < 0 ? -1 : 1;
-        const flyX = dir * 340;
-        const flyY = -85;
-        const flyDeg = dir * 18;
 
         swipeLayer.classList.remove('spring-back');
         swipeLayer.classList.add('fly-out');
-        swipeLayer.style.transform = `translate3d(${flyX}px, ${flyY}px, 0px) rotate(${flyDeg}deg)`;
+        swipeLayer.style.transform = `translate3d(${dir * 340}px, -85px, 0px) rotate(${dir * 18}deg)`;
         swipeLayer.style.opacity = '0';
 
         setTimeout(() => {
@@ -3264,7 +3275,7 @@
     scene.addEventListener('touchmove', (e) => {
       if (!isDragging || e.touches.length !== 1) return;
       onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-      if (isSwipeMoving && e.cancelable) e.preventDefault();
+      if (isHorizontalSwipe && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     scene.addEventListener('touchend', () => onPointerUp());
@@ -3308,7 +3319,8 @@
 
     const reader = new FileReader();
     reader.onload = function(e) {
-      const lines = e.target.result.split(/\r?\n/);
+      const text = e.target.result;
+      const lines = text.split(/\r?\n/);
       const pairsMap = new Map();
 
       lines.forEach((line, index) => {
@@ -3814,7 +3826,6 @@
 
       nextQuestionTimer = setTimeout(() => renderSessionQuestion(), currentTranslation ? 1700 : 850);
     } else {
-      // 答錯時停止自動跳轉，顯示手動「下一題」按鈕讓使用者確認記憶
       btn.classList.add('wrong');
       allBtns.forEach(b => { if (b.innerText === currentAnswer) b.classList.add('correct'); });
       feedback.innerHTML = `<span style="color:var(--morandi-red-tx);">答錯囉！正確答案：${currentAnswer}</span>${transHtml}`;
