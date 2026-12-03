@@ -1,0 +1,4128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#F3EFEA">
+  <title>Daily Vocab Note</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  </script>
+  <style>
+    @font-face {
+      font-family: 'ChironGoRound';
+      src: url('./ChironGoRoundTC-400R.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --bg-oatmeal: #F3EFEA;
+      --card-cream: #FAF8F5;
+      --morandi-blue: #7B9095;
+      --morandi-blue-dark: #63777C;
+      --morandi-green: #6E9A84;
+      --morandi-green-bg: #E5EFEA;
+      --morandi-green-bd: #8EB29F;
+      --morandi-yellow: #D9B873;
+      --morandi-yellow-bg: #F6EEDB;
+      --morandi-yellow-bd: #D9B873;
+      --morandi-yellow-tx: #8C6D2E;
+      --morandi-red: #C87D74;
+      --morandi-red-bg: #F3E0DC;
+      --morandi-red-bd: #C87D74;
+      --morandi-red-tx: #8E473E;
+      --text-main: #4A4A48;
+      --text-sub: #82807C;
+      --border-soft: #E2DDD5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'ChironGoRound', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg-oatmeal);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    #app-splash-screen {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-oatmeal);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #app-splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-dots { display: flex; align-items: center; gap: 10px; }
+    .splash-dot { width: 11px; height: 11px; border-radius: 50%; animation: dotPulse 0.9s infinite ease-in-out both; }
+    .splash-dot:nth-child(1) { background-color: #C87D74; animation-delay: -0.32s; }
+    .splash-dot:nth-child(2) { background-color: #D9B873; animation-delay: -0.16s; }
+    .splash-dot:nth-child(3) { background-color: #6E9A84; animation-delay: 0s; }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.45; }
+      40% { transform: scale(1.15); opacity: 1; }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100dvh;
+      background: var(--bg-oatmeal);
+      padding: 16px 16px 48px 16px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .app-container.ready { opacity: 1; }
+
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      color: var(--text-main);
+      margin: 0 0 12px 0;
+      letter-spacing: 1px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 14px;
+      background: #E7E2D9;
+      padding: 4px;
+      border-radius: 14px;
+      width: 100%;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 9px 2px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-sub);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+
+    .nav-btn.active {
+      background: var(--morandi-blue);
+      color: #FFFFFF;
+    }
+
+    .section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .section.active { display: flex; }
+
+    .card {
+      background: var(--card-cream);
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      width: 100%;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 10px 12px;
+      margin-top: 6px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input:focus, select:focus { border-color: var(--morandi-blue); }
+
+    .custom-select-wrap {
+      position: relative;
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    .custom-select-trigger {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #FFFFFF;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      gap: 8px;
+    }
+
+    .custom-select-trigger:hover { border-color: var(--morandi-blue); }
+
+    .custom-select-arrow {
+      font-size: 11px;
+      color: var(--text-sub);
+      flex-shrink: 0;
+    }
+
+    .custom-select-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(74, 74, 72, 0.14);
+      padding: 5px;
+      z-index: 160;
+      max-height: 230px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .custom-select-menu.open { display: flex; }
+
+    .custom-select-option {
+      width: 100%;
+      padding: 8px 11px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+      gap: 8px;
+    }
+
+    .custom-select-option:hover { background: var(--bg-oatmeal); }
+
+    .custom-select-option.selected {
+      background: #E8EEEF;
+      color: var(--morandi-blue-dark);
+    }
+
+    .custom-select-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--morandi-blue);
+      flex-shrink: 0;
+      opacity: 0;
+    }
+
+    .custom-select-option.selected .custom-select-dot { opacity: 1; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--morandi-blue);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-success {
+      width: 100%;
+      padding: 13px;
+      background: var(--morandi-green);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-next-question {
+      width: 100%;
+      padding: 13px;
+      background: var(--morandi-blue-dark);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .ai-bg-toast {
+      background: #E6ECEE;
+      color: var(--morandi-blue-dark);
+      border: 1px solid #C8D7DB;
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: bold;
+      text-align: center;
+      display: none;
+      margin-bottom: 10px;
+    }
+
+    .repo-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 2px;
+      position: relative;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .breadcrumb-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--text-main);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .back-pill-btn {
+      background: #E7E2D9;
+      border: none;
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .music-drag-btn {
+      background: transparent;
+      border: none;
+      color: var(--morandi-blue-dark);
+      font-size: 20px;
+      font-weight: bold;
+      cursor: grab;
+      padding: 4px 8px;
+      line-height: 1;
+      touch-action: manipulation;
+    }
+
+    .plain-dots-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px 8px;
+      line-height: 1;
+    }
+
+    .dots-dropdown {
+      position: absolute;
+      top: 38px;
+      right: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(74, 74, 72, 0.14);
+      padding: 6px;
+      z-index: 120;
+      min-width: 150px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .dots-dropdown.open { display: flex; }
+
+    .dropdown-item {
+      padding: 9px 14px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      color: var(--text-main);
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .dropdown-item:hover { background: var(--bg-oatmeal); }
+
+    .folder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px 10px;
+      padding: 4px 0;
+      width: 100%;
+    }
+
+    .folder-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 8px 4px;
+      border-radius: 16px;
+      position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .folder-tile.drag-over {
+      background: rgba(123, 144, 149, 0.25);
+      outline: 2px dashed var(--morandi-blue);
+    }
+
+    .folder-tile.dragging { opacity: 0.45; }
+
+    .touch-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.94;
+      transform: translate(-50%, -50%) scale(1.08);
+      background: rgba(250, 248, 245, 0.96);
+      border: 1.5px solid #7B9095;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #4A4A48;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+    }
+
+    .folder-block-graphic {
+      width: 92px;
+      height: 76px;
+      position: relative;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .folder-block-graphic svg { width: 100%; height: 100%; }
+
+    .folder-audio-badge {
+      position: absolute;
+      top: 6px;
+      left: 10px;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .folder-tile-dots {
+      position: absolute;
+      bottom: 4px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      font-weight: bold;
+      color: #FFFFFF;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .folder-tile-name {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text-main);
+      line-height: 1.3;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+
+    .folder-tile-meta { font-size: 11px; color: var(--text-sub); margin-top: 2px; }
+
+    .drop-to-root-zone {
+      border: 2px dashed var(--morandi-blue);
+      background: rgba(123, 144, 149, 0.1);
+      color: var(--morandi-blue-dark);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .drop-to-root-zone.visible { display: block; }
+    .drop-to-root-zone.drag-over { background: rgba(123, 144, 149, 0.28); }
+
+    .inside-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 4px;
+      width: 100%;
+    }
+
+    .jump-flashcard-btn {
+      background: var(--morandi-blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .word-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card-cream);
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      gap: 10px;
+      position: relative;
+      width: 100%;
+    }
+
+    .word-speak-area {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(123, 144, 149, 0.14);
+    }
+
+    .word-item.level-familiar { background: var(--morandi-green-bg); border-color: var(--morandi-green-bd); }
+    .word-item.level-unfamiliar { background: var(--morandi-yellow-bg); border-color: var(--morandi-yellow-bd); }
+    .word-item.level-strange { background: var(--morandi-red-bg); border-color: var(--morandi-red-bd); }
+
+    .word-select-cb {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--morandi-blue);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .word-meanings-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+    }
+
+    .meaning-line { font-size: 14px; color: var(--text-main); line-height: 1.4; }
+    .pos-inline { font-size: 12px; font-weight: bold; color: var(--morandi-blue-dark); margin-right: 5px; }
+
+    .word-dots-wrap { position: relative; flex-shrink: 0; }
+
+    .word-card-menu {
+      position: absolute;
+      top: 28px;
+      right: 0;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      box-shadow: 0 8px 22px rgba(74, 74, 72, 0.16);
+      padding: 6px;
+      z-index: 110;
+      min-width: 148px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .word-card-menu.open { display: flex; }
+
+    .word-menu-levels {
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 2px;
+    }
+
+    .level-circle-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 10px;
+      color: var(--text-sub);
+      font-weight: bold;
+      padding: 3px 5px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .circle-sym { font-size: 15px; line-height: 1; }
+    .sym-unread { color: var(--text-sub); }
+    .sym-familiar { color: var(--morandi-green); }
+    .sym-unfamiliar { color: var(--morandi-yellow); }
+    .sym-strange { color: var(--morandi-red); }
+
+    /* 單字卡：支援左下/右下斜上滑動 + Q 彈回彈 + 正反面流暢翻面 */
+    .flashcard-scene {
+      width: 100%;
+      height: 330px;
+      perspective: 1000px;
+      margin: 4px 0;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .flashcard-scene:active { cursor: grabbing; }
+
+    .flashcard-swipe-layer {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      will-change: transform, opacity;
+    }
+
+    .flashcard-swipe-layer.spring-back {
+      transition: transform 0.46s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+
+    .flashcard-swipe-layer.fly-out {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .flashcard {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transition: transform 0.44s cubic-bezier(0.35, 0.15, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.is-flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 18px;
+      text-align: center;
+      transition: background-color 0.2s, border-color 0.2s;
+      box-shadow: 0 6px 18px rgba(74, 74, 72, 0.06);
+    }
+
+    .card-front {
+      background: var(--card-cream);
+      border: 2px solid var(--border-soft);
+      color: var(--text-main);
+      z-index: 2;
+    }
+
+    .card-front.bg-familiar { background: var(--morandi-green-bg); border-color: var(--morandi-green-bd); }
+    .card-front.bg-unfamiliar { background: var(--morandi-yellow-bg); border-color: var(--morandi-yellow-bd); }
+    .card-front.bg-strange { background: var(--morandi-red-bg); border-color: var(--morandi-red-bd); }
+
+    .card-back {
+      background: var(--morandi-blue);
+      border: 2px solid var(--morandi-blue);
+      color: #FFFFFF;
+      transform: rotateY(180deg);
+      z-index: 1;
+    }
+
+    .fc-audio-corner-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--morandi-blue-dark);
+      font-size: 21px;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 4px;
+      z-index: 5;
+    }
+
+    .fc-word {
+      font-size: 30px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      max-width: 100%;
+      word-break: normal;
+      overflow-wrap: break-word;
+      line-height: 1.25;
+    }
+
+    .fc-pos-plain {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--morandi-blue-dark);
+      margin-bottom: 20px;
+    }
+
+    .fc-zh {
+      font-size: 22px;
+      font-weight: bold;
+      line-height: 1.55;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .fc-mark-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+      flex-wrap: nowrap;
+      justify-content: center;
+      width: 100%;
+      position: relative;
+      z-index: 5;
+    }
+
+    .fc-mark-btn {
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.9);
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+
+    .fc-mark-btn.active-unread { background: var(--morandi-blue); color: white; border-color: var(--morandi-blue); }
+    .fc-mark-btn.active-unread .sym-unread { color: white; }
+    .fc-mark-btn.active-familiar { background: var(--morandi-green); color: white; border-color: var(--morandi-green); }
+    .fc-mark-btn.active-familiar .sym-familiar { color: white; }
+    .fc-mark-btn.active-unfamiliar { background: var(--morandi-yellow); color: white; border-color: var(--morandi-yellow); }
+    .fc-mark-btn.active-unfamiliar .sym-unfamiliar { color: white; }
+    .fc-mark-btn.active-strange { background: var(--morandi-red); color: white; border-color: var(--morandi-red); }
+    .fc-mark-btn.active-strange .sym-strange { color: white; }
+
+    .fc-hint {
+      position: absolute;
+      bottom: 12px;
+      font-size: 11px;
+      opacity: 0.72;
+    }
+
+    .fc-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .fc-ctrl-btn {
+      flex: 1;
+      padding: 13px 6px;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      background: var(--card-cream);
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pause-save-btn {
+      background: #EAE5DC;
+      border: 1.5px solid var(--border-soft);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .progress-wrapper {
+      background: var(--card-cream);
+      padding: 12px 15px;
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--text-sub);
+      margin-bottom: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2DDD5;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--morandi-green) 0%, var(--morandi-blue) 100%);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .paused-quiz-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--morandi-yellow-bd);
+      border-radius: 15px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .resume-btn {
+      background: var(--morandi-blue);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .discard-paused-btn {
+      background: transparent;
+      border: 1px solid var(--border-soft);
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 8px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .quiz-card-box {
+      background: var(--card-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px 16px 14px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .quiz-word-text {
+      font-size: 23px;
+      color: var(--text-main);
+      word-break: normal;
+      overflow-wrap: break-word;
+      line-height: 1.5;
+    }
+
+    .quiz-mark-strip {
+      display: flex;
+      gap: 5px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-soft);
+      width: 100%;
+      justify-content: center;
+      flex-wrap: nowrap;
+    }
+
+    .audio-btn {
+      background: var(--morandi-blue);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .option-btn {
+      width: 100%;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      font-size: 15px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .option-btn.correct { background: var(--morandi-green-bg); border-color: var(--morandi-green); color: #3D5A4C; font-weight: bold; }
+    .option-btn.wrong { background: var(--morandi-red-bg); border-color: var(--morandi-red); color: var(--morandi-red-tx); }
+
+    .translation-box {
+      background: var(--morandi-yellow-bg);
+      border: 1px solid var(--morandi-yellow-bd);
+      color: var(--morandi-yellow-tx);
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .gauge-card {
+      background: var(--card-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 20px 16px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    .gauge-svg-wrap { position: relative; width: 270px; height: 155px; display: flex; justify-content: center; align-items: flex-end; }
+    .gauge-svg { width: 270px; height: 155px; overflow: visible; }
+    .gauge-center-info { position: absolute; bottom: 8px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; }
+    .gauge-percent-num { font-size: 40px; font-weight: bold; line-height: 1.1; }
+    .gauge-fraction-text { font-size: 14px; font-weight: bold; color: var(--text-sub); margin-top: 4px; }
+
+    .wrong-review-section { display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity 0.45s ease; width: 100%; }
+    .wrong-review-section.revealed { opacity: 1; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .wrong-review-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .wrong-answer-compare {
+      background: #F7F5F0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .wrong-picked-line { color: var(--morandi-red-tx); font-weight: bold; }
+    .right-answer-line { color: #3D5A4C; font-weight: bold; }
+
+    .compact-import-row { display: flex; gap: 10px; align-items: stretch; }
+    .btn-ai-import {
+      flex: 1.1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      background: var(--morandi-blue);
+      color: #FFFFFF;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .csv-btn-group { flex: 1.2; display: flex; gap: 6px; }
+    .btn-csv-import {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 8px;
+      background: var(--morandi-green);
+      color: #FFFFFF;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-csv-help {
+      padding: 0 12px;
+      background: #EAE5DC;
+      color: var(--text-main);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #status-text { font-size: 13px; color: #B6895B; text-align: center; margin-top: 10px; font-weight: bold; }
+
+    .batch-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      padding-right: 4px;
+    }
+
+    .batch-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .batch-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--morandi-blue); flex-shrink: 0; }
+    .batch-item input[type="text"] { margin-top: 0; padding: 6px; font-size: 13px; }
+    .batch-pos { width: 56px !important; flex-shrink: 0; text-align: center; color: var(--morandi-blue-dark); font-weight: bold; }
+
+    .history-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .history-score {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--morandi-blue-dark);
+      background: #ECEAE4;
+      padding: 6px 12px;
+      border-radius: 12px;
+    }
+
+    .storage-bar-bg { width: 100%; height: 10px; background: #E2DDD5; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .storage-bar-fill { height: 100%; background: var(--morandi-green); width: 2%; transition: width 0.4s; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(45, 45, 42, 0.45);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box, .player-sheet-box {
+      background: var(--card-cream);
+      width: 100%;
+      max-width: 370px;
+      border-radius: 22px;
+      padding: 20px;
+      border: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .color-palette { display: flex; gap: 10px; margin-top: 8px; }
+    .color-dot { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2.5px solid transparent; }
+    .color-dot.selected { border-color: var(--text-main); transform: scale(1.12); }
+
+    .excel-mock-wrapper { border: 1.5px solid #B8C4BC; border-radius: 12px; overflow: hidden; background: #FFFFFF; margin: 8px 0; }
+    .excel-mock-topbar { background: #6D8B74; color: #FFFFFF; font-size: 12px; font-weight: bold; padding: 6px 12px; display: flex; justify-content: space-between; }
+    .excel-mock-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: center; }
+    .excel-mock-table th { background: #EAEFE9; color: #4A5D4E; padding: 6px 4px; border: 1px solid #D3DDD5; font-size: 12px; }
+    .excel-mock-table td { padding: 8px 6px; border: 1px solid #E2E8E3; }
+    .excel-row-num { background: #F4F7F4; color: #7A8A7E; font-weight: bold; width: 28px; font-size: 12px; }
+    .excel-header-row td { background: #F9FBF9; font-weight: bold; color: #3D5A4C; }
+
+    .bulk-toolbar { background: #EAE5DC; border: 1.5px solid var(--morandi-blue); padding: 12px; border-radius: 14px; display: flex; flex-direction: column; gap: 10px; width: 100%; }
+    .bulk-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .bulk-btn { padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border-soft); background: #FFFFFF; color: var(--text-main); font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .bulk-btn.danger { background: var(--morandi-red); color: white; border-color: var(--morandi-red); }
+    .bulk-btn.move { background: var(--morandi-green); color: white; border-color: var(--morandi-green); }
+
+    .player-disc-header { display: flex; justify-content: space-between; align-items: center; }
+    .player-now-card { background: #EAE5DC; border-radius: 18px; padding: 14px; text-align: center; }
+    .player-controls-row { display: flex; justify-content: center; align-items: center; gap: 16px; }
+    .p-circle-btn { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border-soft); background: #FFFFFF; font-size: 14px; font-weight: bold; cursor: pointer; }
+    .p-play-main-btn { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--morandi-blue); color: #FFFFFF; font-size: 20px; cursor: pointer; }
+    .p-options-row { display: flex; gap: 8px; }
+    .p-pill-toggle { flex: 1; padding: 8px; border-radius: 12px; border: 1px solid var(--border-soft); background: #FFFFFF; color: var(--text-sub); font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; }
+    .p-pill-toggle.active { background: var(--morandi-green); color: #FFFFFF; border-color: var(--morandi-green); }
+    .playlist-queue-box { max-height: 140px; overflow-y: auto; background: #FFFFFF; border: 1px solid var(--border-soft); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .queue-check-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 10px; font-size: 13px; cursor: pointer; }
+    .queue-check-row.active-track { background: #E6ECEE; font-weight: bold; color: var(--morandi-blue-dark); }
+  </style>
+</head>
+<body onclick="closeAllMenus()">
+
+<div id="app-splash-screen">
+  <div class="splash-dots">
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+    <div class="splash-dot"></div>
+  </div>
+</div>
+
+<div class="app-container" id="main-app-container">
+  <h1>Daily Vocab Note</h1>
+
+  <div id="ai-bg-toast" class="ai-bg-toast"></div>
+
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="switchTab('db')">檔案</button>
+    <button class="nav-btn" onclick="switchTab('cards')">單字卡</button>
+    <button class="nav-btn" onclick="switchTab('quiz')">考試</button>
+    <button class="nav-btn" onclick="switchTab('history')">紀錄</button>
+    <button class="nav-btn" onclick="switchTab('import')">匯入</button>
+    <button class="nav-btn" onclick="switchTab('settings')">設定</button>
+  </div>
+
+  <!-- 分頁一：檔案 -->
+  <div id="tab-db" class="section active">
+    <div class="repo-top-header">
+      <div class="breadcrumb-bar" id="breadcrumb-bar">
+        <span>我的單字型檔</span>
+      </div>
+
+      <div class="header-actions-right">
+        <button type="button"
+                class="music-drag-btn"
+                draggable="true"
+                title="長按拖曳到資料夾播放音檔，或點擊開啟播放器"
+                ondragstart="handleSpeakerDragStart(event)"
+                ondragend="handleDragEnd(event)"
+                onclick="handleSpeakerClick()">♫</button>
+
+        <button type="button" class="plain-dots-btn" title="更多功能" onclick="event.stopPropagation(); toggleTopMenu();">⋮</button>
+      </div>
+
+      <div class="dots-dropdown" id="top-dots-dropdown" onclick="event.stopPropagation();">
+        <button class="dropdown-item" onclick="openFolderModal('create')">新增資料夾</button>
+        <button class="dropdown-item" id="menu-select-words-btn" onclick="toggleSelectModeFromMenu()">選取單字整理</button>
+      </div>
+    </div>
+
+    <div id="drop-root-zone" class="drop-to-root-zone"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)"
+         ondrop="handleDropToRoot(event)">
+      拖曳到此處可移回最上層首頁
+    </div>
+
+    <div class="folder-grid" id="folder-grid"></div>
+
+    <div id="bulk-toolbar" class="bulk-toolbar" style="display:none;">
+      <div class="bulk-row">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="bulk-btn" onclick="selectAllWordsInView()">全選</button>
+          <button class="bulk-btn" onclick="deselectAllWordsInView()">取消全選</button>
+        </div>
+        <span style="font-size:13px; font-weight:bold; color:var(--morandi-blue-dark);">已選 <span id="selected-count-num">0</span> 個</span>
+      </div>
+
+      <div class="bulk-row">
+        <select id="bulk-move-target" style="margin-top:0; padding:7px 10px; font-size:13px; flex:1;"></select>
+        <button class="bulk-btn move" onclick="bulkMoveSelected()">移至資料夾</button>
+        <button class="bulk-btn danger" onclick="bulkDeleteSelected()">刪除</button>
+      </div>
+    </div>
+
+    <div id="inside-words-container" style="display:none; flex-direction:column; gap:8px;">
+      <div class="inside-list-header">
+        <strong id="inside-words-title" style="font-size:13px; color:var(--text-main);">單字列表 (0)</strong>
+        <button type="button" class="jump-flashcard-btn" onclick="jumpToFlashcardForCurrentFolder()">單字卡</button>
+      </div>
+      <div class="word-list" id="word-list"></div>
+    </div>
+  </div>
+
+  <!-- 分頁二：單字卡 -->
+  <div id="tab-cards" class="section">
+    <div class="card" style="padding:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label style="font-size:13px; color:var(--text-sub); font-weight:bold;">複習範圍：</label>
+        <span id="fc-counter" style="font-size:13px; color:var(--morandi-blue-dark); font-weight:bold;">0 / 0</span>
+      </div>
+      <select id="fc-folder-select" onchange="initFlashcards()"></select>
+    </div>
+
+    <div id="fc-wrapper">
+      <div class="flashcard-scene" id="flashcard-scene">
+        <div class="flashcard-swipe-layer" id="flashcard-swipe-layer">
+          <div class="flashcard" id="flashcard-el">
+            <div class="card-face card-front" id="fc-front-face">
+              <button type="button" class="fc-audio-corner-btn" title="播放發音" onclick="event.stopPropagation(); speakCurrentCard();">♫</button>
+
+              <div class="fc-word" id="fc-en">apple</div>
+              <div class="fc-pos-plain" id="fc-pos">n.</div>
+
+              <div class="fc-mark-bar" onclick="event.stopPropagation();">
+                <button type="button" class="fc-mark-btn" id="mark-btn-unread" onclick="setCardLevel('unread')"><span class="circle-sym sym-unread">○</span> 未讀</button>
+                <button type="button" class="fc-mark-btn" id="mark-btn-familiar" onclick="setCardLevel('familiar')"><span class="circle-sym sym-familiar">●</span> 熟悉</button>
+                <button type="button" class="fc-mark-btn" id="mark-btn-unfamiliar" onclick="setCardLevel('unfamiliar')"><span class="circle-sym sym-unfamiliar">●</span> 不熟</button>
+                <button type="button" class="fc-mark-btn" id="mark-btn-strange" onclick="setCardLevel('strange')"><span class="circle-sym sym-strange">●</span> 陌生</button>
+              </div>
+
+              <div class="fc-hint">左右滑動切卡・點一下翻面</div>
+            </div>
+            <div class="card-face card-back">
+              <div class="fc-zh" id="fc-zh">蘋果</div>
+              <div class="fc-hint">左右滑動切卡・點一下翻回正面</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button class="fc-ctrl-btn" onclick="prevCard()">上一張</button>
+        <button class="fc-ctrl-btn" onclick="shuffleCards()">洗牌</button>
+        <button class="fc-ctrl-btn" onclick="nextCard()">下一張</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁三：考試 -->
+  <div id="tab-quiz" class="section">
+    <div id="quiz-setup-box" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card" style="padding:16px; display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label style="font-size:13px; color:var(--text-sub); font-weight:bold;">選擇考試範圍（測驗該範圍全部單字）：</label>
+          <select id="quiz-folder-select"></select>
+        </div>
+        <div>
+          <label style="font-size:13px; color:var(--text-sub); font-weight:bold;">選擇出題模式：</label>
+          <select id="quiz-mode-select">
+            <option value="en2zh">模式 1：英翻中</option>
+            <option value="zh2en">模式 2：中翻英</option>
+            <option value="audio">模式 3：聽力測驗</option>
+            <option value="ai_sentence">模式 4：AI 多益核心例句</option>
+          </select>
+        </div>
+        <button class="btn-primary" style="margin-top:4px;" onclick="startNewQuizSession()">開始全範圍測驗</button>
+      </div>
+
+      <div id="paused-quizzes-container" class="card" style="display:none; padding:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:14px; color:var(--text-main);">還未做完的測驗（7天後自動清除）</strong>
+        </div>
+        <div id="paused-quizzes-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+
+    <div id="quiz-active-box" style="display:none; flex-direction:column; gap:10px;">
+      <div class="progress-wrapper">
+        <div class="progress-header" style="align-items:center;">
+          <span id="progress-label">進度：第 1 / 10 題</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="progress-percent">0%</span>
+            <button type="button" class="pause-save-btn" onclick="pauseAndSaveQuiz()">暫停</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill-bar"></div>
+        </div>
+      </div>
+
+      <div class="quiz-card-box">
+        <div class="quiz-word-text" id="question-text">準備好了嗎？</div>
+
+        <div class="quiz-mark-strip">
+          <button type="button" class="fc-mark-btn" id="q-mark-unread" onclick="markCurrentQuizWord('unread')"><span class="circle-sym sym-unread">○</span> 未讀</button>
+          <button type="button" class="fc-mark-btn" id="q-mark-familiar" onclick="markCurrentQuizWord('familiar')"><span class="circle-sym sym-familiar">●</span> 熟悉</button>
+          <button type="button" class="fc-mark-btn" id="q-mark-unfamiliar" onclick="markCurrentQuizWord('unfamiliar')"><span class="circle-sym sym-unfamiliar">●</span> 不熟</button>
+          <button type="button" class="fc-mark-btn" id="q-mark-strange" onclick="markCurrentQuizWord('strange')"><span class="circle-sym sym-strange">●</span> 陌生</button>
+        </div>
+      </div>
+
+      <div id="options-container"></div>
+      <div id="quiz-feedback" style="text-align:center; font-size:15px; font-weight:bold;"></div>
+      <div id="next-question-action-wrap" style="display:none;">
+        <button type="button" class="btn-next-question" onclick="advanceAfterWrongAnswer()">確認完畢，下一題 →</button>
+      </div>
+    </div>
+
+    <div id="quiz-result-box" style="display:none; flex-direction:column; gap:14px;">
+      <div class="gauge-card">
+        <div style="font-size:13px; color:var(--text-sub); font-weight:bold; margin-bottom:4px;" id="result-subtitle">測驗完成</div>
+
+        <div class="gauge-svg-wrap">
+          <svg class="gauge-svg" viewBox="0 0 270 155">
+            <defs>
+              <linearGradient id="grad-red-yellow-green" gradientUnits="userSpaceOnUse" x1="30" y1="130" x2="240" y2="130">
+                <stop offset="0%" stop-color="#C87D74" />
+                <stop offset="28%" stop-color="#D69972" />
+                <stop offset="52%" stop-color="#D9B873" />
+                <stop offset="76%" stop-color="#A8B47E" />
+                <stop offset="100%" stop-color="#6E9A84" />
+              </linearGradient>
+            </defs>
+
+            <path d="M 30 135 A 105 105 0 0 1 240 135"
+                  fill="none"
+                  stroke="#E2DDD5"
+                  stroke-width="18"
+                  stroke-linecap="round" />
+
+            <path id="gauge-arc-fill"
+                  d="M 30 135 A 105 105 0 0 1 240 135"
+                  fill="none"
+                  stroke="url(#grad-red-yellow-green)"
+                  stroke-width="18"
+                  stroke-linecap="round"
+                  stroke-dasharray="329.87"
+                  stroke-dashoffset="329.87" />
+          </svg>
+
+          <div class="gauge-center-info">
+            <div class="gauge-percent-num" id="gauge-percent-text">0%</div>
+            <div class="gauge-fraction-text" id="gauge-fraction-text">0 / 0 題</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; width:100%; margin-top:14px;">
+          <button class="btn-primary" style="margin-top:0;" onclick="startNewQuizSession()">再測一次</button>
+          <button class="btn-success" style="margin-top:0;" onclick="resetQuizToSetup()">換範圍</button>
+        </div>
+      </div>
+
+      <div id="wrong-review-section" class="wrong-review-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0 4px;">
+          <strong style="font-size:14px; color:var(--text-main);" id="wrong-review-title">答錯題目明細：</strong>
+        </div>
+        <div id="wrong-review-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分頁四：紀錄 -->
+  <div id="tab-history" class="section">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:15px;">歷史測驗成績單</strong>
+      <button onclick="clearHistory()" style="font-size:12px; padding:4px 10px; border-radius:8px; border:1px solid var(--border-soft); background:#fff; color:var(--text-sub); cursor:pointer;">清空紀錄</button>
+    </div>
+    <div id="history-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+  </div>
+
+  <!-- 分頁五：匯入 -->
+  <div id="tab-import" class="section">
+    <div class="card">
+      <div class="compact-import-row">
+        <label class="btn-ai-import">
+          AI 辨識
+          <input type="file" id="file-input" accept="image/*,.pdf" style="display:none;" onchange="handleFileUpload(event)">
+        </label>
+
+        <div class="csv-btn-group">
+          <label class="btn-csv-import">
+            .csv
+            <input type="file" id="csv-input" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)">
+          </label>
+          <button type="button" class="btn-csv-help" onclick="openCsvHelpModal()">說明</button>
+        </div>
+      </div>
+
+      <div id="status-text"></div>
+
+      <div id="batch-container" style="display:none; margin-top:12px; border-top:1px solid var(--border-soft); padding-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:14px;">整理出 <span id="batch-count">0</span> 組單字：</strong>
+          <button onclick="toggleSelectAll()" style="font-size:12px; padding:4px 8px; border-radius:8px; border:1px solid var(--border-soft); background:#fff; cursor:pointer;">全選/取消</button>
+        </div>
+
+        <div class="batch-list" id="batch-list"></div>
+
+        <div style="margin-top:10px;">
+          <label style="font-size:13px; color:var(--text-sub);">選擇要批量存入的單字型檔：</label>
+          <select id="batch-folder-select"></select>
+        </div>
+
+        <button class="btn-success" onclick="saveBatchWords()">一鍵存入全部勾選單字</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">♫ 匯入資料夾專屬音檔</div>
+      <label style="font-size:12px; color:var(--text-sub);">1. 選擇要綁定音檔的資料夾：</label>
+      <select id="audio-folder-select"></select>
+
+      <label class="btn-primary" style="display:block; text-align:center; background:var(--morandi-green); margin-top:10px;">
+        選擇並匯入音檔 (MP3 / M4A)
+        <input type="file" id="folder-audio-input" accept="audio/*" style="display:none;" onchange="handleFolderAudioUpload(event)">
+      </label>
+      <div id="audio-upload-status" style="font-size:12px; color:var(--morandi-blue-dark); text-align:center; margin-top:8px; font-weight:bold;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">手動單筆補充</div>
+      <select id="import-folder-select"></select>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="en-input" placeholder="英文單字 (如: professional)" style="flex:2;">
+        <input type="text" id="pos-input" placeholder="詞性 (如: adj. / n.)" style="flex:1;">
+      </div>
+      <input type="text" id="zh-input" placeholder="中文意思 (多詞性用 / 隔開，如: 專業的 / 專家)">
+      <button class="btn-primary" onclick="saveSingleWord()">儲存這筆單字</button>
+    </div>
+  </div>
+
+  <!-- 分頁六：設定 -->
+  <div id="tab-settings" class="section">
+    <div class="card">
+      <div class="card-title">大容量資料庫狀態（IndexedDB）</div>
+      <div class="storage-bar-bg">
+        <div class="storage-bar-fill" id="storage-bar-fill"></div>
+      </div>
+      <div id="storage-info-text" style="font-size:12px; font-weight:bold; color:var(--morandi-blue-dark);">
+        正在計算裝置可用空間...
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Gemini AI 辨識金鑰設定</div>
+      <p style="font-size:13px; color:var(--text-sub); line-height:1.5; margin:4px 0 10px 0;">
+        貼上你在 Google AI Studio 申請的免費 API Key，匯入單字時會在背景逐步預先生成「多益核心生活例句」。
+      </p>
+      <input type="password" id="api-key-input" placeholder="貼上 AIzaSy... 開頭的 API Key">
+      <button class="btn-primary" onclick="saveApiKey()">儲存 API Key</button>
+    </div>
+  </div>
+</div>
+
+<!-- 音檔懸浮播放畫面 -->
+<div class="modal-backdrop" id="audio-player-modal" onclick="closeAudioPlayerModal()">
+  <div class="player-sheet-box" onclick="event.stopPropagation();">
+    <div class="player-disc-header">
+      <strong style="font-size:15px; color:var(--text-main);">♫ 資料夾隨身聽</strong>
+      <button type="button" onclick="closeAudioPlayerModal()" style="border:none; background:#EAE5DC; border-radius:50%; width:28px; height:28px; cursor:pointer; font-weight:bold;">✕</button>
+    </div>
+
+    <div class="player-now-card">
+      <div style="font-size:16px; font-weight:bold; color:var(--text-main);" id="modal-player-title">Day 01</div>
+      <div style="font-size:12px; color:var(--morandi-blue-dark); margin-top:4px; font-weight:bold;" id="modal-player-sub">00:00 / 00:00</div>
+      <audio id="bg-audio-el" style="width:100%; height:34px; margin-top:10px;" controls></audio>
+    </div>
+
+    <div class="player-controls-row">
+      <button type="button" class="p-circle-btn" onclick="playPrevQueueItem()">◀</button>
+      <button type="button" class="p-play-main-btn" id="main-play-pause-btn" onclick="toggleMainAudioPlay()">▶</button>
+      <button type="button" class="p-circle-btn" onclick="playNextQueueItem()">▶</button>
+    </div>
+
+    <div class="p-options-row">
+      <button type="button" class="p-pill-toggle active" id="loop-mode-btn" onclick="cycleLoopMode()">單曲循環</button>
+      <button type="button" class="p-pill-toggle" id="speed-mode-btn" onclick="cyclePlaybackSpeed()">1.0x</button>
+    </div>
+
+    <div>
+      <div style="font-size:12px; font-weight:bold; color:var(--text-sub); margin-bottom:6px;">
+        勾選等一下要連續輪播的資料夾：
+      </div>
+      <div class="playlist-queue-box" id="player-folder-queue-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 單字編輯視窗 -->
+<div class="modal-backdrop" id="edit-word-modal" onclick="closeEditWordModal()">
+  <div class="modal-box" onclick="event.stopPropagation();">
+    <div class="card-title" style="font-size:16px;">編輯單字與多詞性解釋</div>
+    <label style="font-size:12px; color:var(--text-sub);">英文單字：</label>
+    <input type="text" id="edit-word-en">
+
+    <div style="margin-top:6px;">
+      <label style="font-size:12px; color:var(--text-sub);">詞性與中文配對：</label>
+      <div id="edit-meanings-container" style="display:flex; flex-direction:column; gap:6px; margin-top:4px;"></div>
+      <button type="button" onclick="addEditMeaningRow('', '')" style="margin-top:6px; font-size:12px; padding:5px 10px; border-radius:8px; border:1px dashed var(--morandi-blue); background:#fff; color:var(--morandi-blue-dark); cursor:pointer; font-weight:bold;">
+        ＋ 新增一組詞性與中文
+      </button>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button class="btn-primary" style="background:#B5B0A8; margin-top:0;" onclick="closeEditWordModal()">取消</button>
+      <button class="btn-success" style="margin-top:0;" onclick="saveEditedWord()">儲存修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV 說明視窗 -->
+<div class="modal-backdrop" id="csv-help-modal" onclick="closeCsvHelpModal()">
+  <div class="modal-box" onclick="event.stopPropagation();">
+    <div class="card-title" style="font-size:16px;">Excel (.csv) 多詞性表格格式範例</div>
+
+    <div class="excel-mock-wrapper">
+      <div class="excel-mock-topbar">
+        <span>單字表.xlsx</span>
+        <span>另存為 CSV UTF-8</span>
+      </div>
+      <table class="excel-mock-table">
+        <thead>
+          <tr>
+            <th style="width:28px;"></th>
+            <th>A</th>
+            <th>B</th>
+            <th>C</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="excel-header-row">
+            <td class="excel-row-num">1</td>
+            <td>單字</td>
+            <td>詞性</td>
+            <td>中文</td>
+          </tr>
+          <tr>
+            <td class="excel-row-num">2</td>
+            <td>achieve</td>
+            <td>v.</td>
+            <td>達成；實現</td>
+          </tr>
+          <tr>
+            <td class="excel-row-num">3</td>
+            <td>professional</td>
+            <td>adj. / n.</td>
+            <td>專業的 / 專家</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="font-size:12px; color:var(--text-sub); line-height:1.6;">
+      多詞性請用 <strong>斜線 ( / )</strong> 隔開，中文欄會自動排除多餘英文字母。
+    </div>
+
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary" style="margin-top:0; background:var(--morandi-green);" onclick="downloadCsvTemplate()">下載範本</button>
+      <button class="btn-primary" style="margin-top:0;" onclick="closeCsvHelpModal()">我知道了</button>
+    </div>
+  </div>
+</div>
+
+<!-- 自訂莫蘭迪確認視窗 -->
+<div class="modal-backdrop" id="custom-confirm-modal" style="z-index:260;" onclick="resolveCustomConfirm(false)">
+  <div class="modal-box" style="max-width:330px; gap:10px;" onclick="event.stopPropagation();">
+    <div class="card-title" id="confirm-modal-title" style="font-size:16px; margin-bottom:0;">確認刪除</div>
+    <div id="confirm-modal-message" style="font-size:14px; color:var(--text-sub); line-height:1.55;"></div>
+    <div style="display:flex; gap:8px; margin-top:6px;">
+      <button type="button" class="btn-primary" style="background:#EAE5DC; color:var(--text-main); margin-top:0; padding:11px;" onclick="resolveCustomConfirm(false)">取消</button>
+      <button type="button" class="btn-primary" style="background:var(--morandi-red); margin-top:0; padding:11px;" onclick="resolveCustomConfirm(true)">確定刪除</button>
+    </div>
+  </div>
+</div>
+
+<!-- 資料夾新增/編輯視窗 -->
+<div class="modal-backdrop" id="folder-modal" onclick="closeFolderModal()">
+  <div class="modal-box" onclick="event.stopPropagation();">
+    <div class="card-title" id="modal-title" style="font-size:17px;">新增資料夾</div>
+    <input type="text" id="modal-folder-name" placeholder="輸入資料夾名稱 (如: 多益、Day 02)">
+
+    <div>
+      <label style="font-size:12px; color:var(--text-sub);">所在位置（上層母資料夾）：</label>
+      <select id="modal-parent-select"></select>
+    </div>
+
+    <div>
+      <label style="font-size:12px; color:var(--text-sub);">選擇莫蘭迪資料夾配色：</label>
+      <div class="color-palette" id="modal-color-palette"></div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button class="btn-primary" style="background:#B5B0A8; margin-top:0;" onclick="closeFolderModal()">取消</button>
+      <button class="btn-success" style="margin-top:0;" onclick="confirmFolderModal()">儲存</button>
+    </div>
+    <button id="modal-delete-folder-btn" class="btn-primary" style="background:var(--morandi-red); margin-top:4px; display:none;" onclick="deleteEditingFolder()">刪除此資料夾</button>
+  </div>
+</div>
+
+<script>
+  const PRIMARY_MODEL = 'gemini-3.8-flash';
+  const FALLBACK_MODEL = 'gemini-2.5-flash-lite';
+  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+  const MORANDI_COLORS = [
+    { name: '霧霾藍', hex: '#7B9095' },
+    { name: '鼠尾草綠', hex: '#6E9A84' },
+    { name: '暖沙黃', hex: '#D4B475' },
+    { name: '陶土粉', hex: '#C88A82' },
+    { name: '煙燻紫', hex: '#9B8EA1' },
+    { name: '燕麥棕', hex: '#A6937C' }
+  ];
+  let modalSelectedColor = MORANDI_COLORS[0].hex;
+  let modalMode = 'create';
+  let editingFolderId = null;
+  let editingWordId = null;
+  let customConfirmResolver = null;
+  let nextQuestionTimer = null;
+
+  function openCustomConfirm(title, message) {
+    return new Promise((resolve) => {
+      customConfirmResolver = resolve;
+      document.getElementById('confirm-modal-title').innerText = title;
+      document.getElementById('confirm-modal-message').innerHTML = message;
+      document.getElementById('custom-confirm-modal').classList.add('open');
+    });
+  }
+
+  function resolveCustomConfirm(confirmed) {
+    document.getElementById('custom-confirm-modal').classList.remove('open');
+    if (customConfirmResolver) {
+      const fn = customConfirmResolver;
+      customConfirmResolver = null;
+      fn(confirmed);
+    }
+  }
+
+  function finishAppSplashTransition() {
+    const splash = document.getElementById('app-splash-screen');
+    const container = document.getElementById('main-app-container');
+    if (container) container.classList.add('ready');
+    if (splash) {
+      splash.classList.add('fade-out');
+      setTimeout(() => { splash.remove(); }, 420);
+    }
+  }
+
+  function closeAllCustomSelects() {
+    document.querySelectorAll('.custom-select-menu').forEach(m => m.classList.remove('open'));
+  }
+
+  function enhanceSelectWithMorandiDropdown(selectEl) {
+    if (!selectEl || selectEl.dataset.enhanced === 'true') return;
+    selectEl.dataset.enhanced = 'true';
+    selectEl.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'custom-select-wrap';
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'custom-select-trigger';
+
+    const labelSpan = document.createElement('span');
+    labelSpan.style.overflow = 'hidden';
+    labelSpan.style.textOverflow = 'ellipsis';
+    labelSpan.style.whiteSpace = 'nowrap';
+
+    const arrowSpan = document.createElement('span');
+    arrowSpan.className = 'custom-select-arrow';
+    arrowSpan.innerText = '▾';
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(arrowSpan);
+
+    const menu = document.createElement('div');
+    menu.className = 'custom-select-menu';
+    menu.addEventListener('click', e => e.stopPropagation());
+
+    function rebuildOptions() {
+      const currentVal = selectEl.value;
+      const opts = Array.from(selectEl.options);
+      const activeOpt = opts.find(o => o.value === currentVal) || opts[0];
+      labelSpan.innerText = activeOpt ? activeOpt.text.trim() : '';
+
+      menu.innerHTML = '';
+      opts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = opt.value === currentVal;
+        btn.className = 'custom-select-option' + (isSel ? ' selected' : '');
+        btn.innerHTML = `
+          <span>${opt.text.trim()}</span>
+          <span class="custom-select-dot"></span>
+        `;
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          selectEl.value = opt.value;
+          selectEl.dispatchEvent(new Event('change'));
+          rebuildOptions();
+          menu.classList.remove('open');
+        };
+        menu.appendChild(btn);
+      });
+    }
+
+    trigger.onclick = (e) => {
+      e.stopPropagation();
+      const willOpen = !menu.classList.contains('open');
+      closeAllCustomSelects();
+      closeAllMenus();
+      if (willOpen) {
+        rebuildOptions();
+        menu.classList.add('open');
+      }
+    };
+
+    selectEl._rebuildCustomSelect = rebuildOptions;
+    wrap.appendChild(trigger);
+    wrap.appendChild(menu);
+    selectEl.parentNode.insertBefore(wrap, selectEl.nextSibling);
+    rebuildOptions();
+  }
+
+  function refreshAllCustomSelects() {
+    document.querySelectorAll('select').forEach(sel => {
+      enhanceSelectWithMorandiDropdown(sel);
+      if (sel._rebuildCustomSelect) sel._rebuildCustomSelect();
+    });
+  }
+
+  document.addEventListener('click', () => { closeAllCustomSelects(); });
+
+  const IDB_NAME = 'DailyVocabNote_GB_DB';
+  const IDB_VERSION = 1;
+  let idbInstance = null;
+
+  function openIDB() {
+    return new Promise((resolve, reject) => {
+      if (idbInstance) { resolve(idbInstance); return; }
+      const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('app_state')) db.createObjectStore('app_state');
+        if (!db.objectStoreNames.contains('audio_tracks')) db.createObjectStore('audio_tracks', { keyPath: 'id' });
+      };
+      req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async function idbGetState(key) {
+    const db = await openIDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('app_state', 'readonly');
+      const req = tx.objectStore('app_state').get(key);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => resolve(undefined);
+    });
+  }
+
+  async function idbSetState(key, val) {
+    const db = await openIDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('app_state', 'readwrite');
+      tx.objectStore('app_state').put(val, key);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  async function idbGetAllAudioTracks() {
+    const db = await openIDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('audio_tracks', 'readonly');
+      const req = tx.objectStore('audio_tracks').getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve([]);
+    });
+  }
+
+  async function idbPutAudioTrack(trackObj) {
+    const db = await openIDB();
+    return new Promise((resolve) => {
+      const tx = db.transaction('audio_tracks', 'readwrite');
+      tx.objectStore('audio_tracks').put(trackObj);
+      tx.oncomplete = () => resolve();
+    });
+  }
+
+  let folders = [];
+  let vocabList = [];
+  let quizHistory = [];
+  let pausedQuizzes = [];
+  let folderAudioMap = {};
+
+  function stripEnglishFromChinese(text) {
+    return (text || '')
+      .replace(/[A-Za-z]+\.?/g, '')
+      .replace(/\./g, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/^[；;，,\s]+|[；;，,\s]+$/g, '')
+      .trim();
+  }
+
+  function parseMeaningsArray(rawPos, rawZh) {
+    const posStr = (rawPos || '').trim();
+    const zhStr = (rawZh || '').trim();
+    const posParts = posStr.split(/\s*[\/|\n]\s*/).filter(Boolean);
+    const zhParts = zhStr.split(/\s*[\/|\n]\s*/).filter(Boolean);
+
+    if (posParts.length > 1 && posParts.length === zhParts.length) {
+      return posParts.map((p, idx) => ({
+        pos: p.trim(),
+        zh: stripEnglishFromChinese(zhParts[idx])
+      }));
+    }
+
+    const regexMatch = [...zhStr.matchAll(/([a-zA-Z]+\.)\s*([^a-zA-Z.;；\n]+)/g)];
+    if (regexMatch.length >= 2) {
+      return regexMatch.map(m => ({
+        pos: m[1].trim(),
+        zh: stripEnglishFromChinese(m[2])
+      }));
+    }
+
+    return [{ pos: posStr, zh: stripEnglishFromChinese(zhStr) }];
+  }
+
+  function normalizeWordItem(v) {
+    if (typeof v.wrongCount !== 'number') v.wrongCount = 0;
+
+    if (!v.markLevel || v.markLevel === 'none') {
+      if (v.wrongCount >= 3) v.markLevel = 'strange';
+      else if (v.wrongCount >= 1) v.markLevel = 'unfamiliar';
+      else v.markLevel = 'unread';
+    } else if (v.markLevel === 'yellow') {
+      v.markLevel = 'unfamiliar';
+    } else if (v.markLevel === 'red') {
+      v.markLevel = 'strange';
+    }
+
+    if (!Array.isArray(v.meanings) || v.meanings.length === 0) {
+      v.meanings = parseMeaningsArray(v.pos, v.zh);
+    } else {
+      v.meanings = v.meanings.map(m => ({
+        pos: (m.pos || '').trim(),
+        zh: stripEnglishFromChinese(m.zh)
+      }));
+    }
+
+    v.pos = v.meanings.map(m => m.pos).filter(Boolean).join(' / ');
+    v.zh = v.meanings.map(m => m.zh).filter(Boolean).join('；');
+    return v;
+  }
+
+  let saveDebounceTimer = null;
+  function saveToStorage(immediate = false) {
+    if (immediate) {
+      clearTimeout(saveDebounceTimer);
+      idbSetState('folders', folders);
+      idbSetState('vocabList', vocabList);
+      idbSetState('quizHistory', quizHistory);
+      idbSetState('pausedQuizzes', pausedQuizzes);
+      return;
+    }
+    clearTimeout(saveDebounceTimer);
+    saveDebounceTimer = setTimeout(() => {
+      idbSetState('folders', folders);
+      idbSetState('vocabList', vocabList);
+      idbSetState('quizHistory', quizHistory);
+      idbSetState('pausedQuizzes', pausedQuizzes);
+    }, 250);
+  }
+
+  async function initDatabaseAndMigrate() {
+    const splashMinDelay = new Promise(r => setTimeout(r, 350));
+
+    try {
+      await openIDB();
+
+      let savedFolders = await idbGetState('folders');
+      if (!savedFolders) {
+        let oldFolders = JSON.parse(localStorage.getItem('myVocabFolders_v3'));
+        if (!oldFolders) {
+          const legacy = JSON.parse(localStorage.getItem('myVocabFolders')) || ['預設資料夾', '課本筆記'];
+          oldFolders = legacy.map((name, idx) => ({
+            id: 'f_' + (idx + 1),
+            name: name,
+            parentId: null,
+            color: MORANDI_COLORS[idx % MORANDI_COLORS.length].hex
+          }));
+        }
+        savedFolders = oldFolders;
+      }
+      folders = savedFolders;
+
+      let savedVocab = await idbGetState('vocabList');
+      if (!savedVocab) {
+        savedVocab = JSON.parse(localStorage.getItem('myVocabDB_v2')) || [
+          { id: 1, en: 'apple', pos: 'n.', zh: '蘋果', folder: '預設資料夾', wrongCount: 0, markLevel: 'unread' },
+          { id: 2, en: 'professional', pos: 'adj. / n.', zh: '專業的 / 專家', folder: '課本筆記', wrongCount: 0, markLevel: 'unread' }
+        ];
+      }
+      vocabList = savedVocab.map(normalizeWordItem);
+
+      let savedHistory = await idbGetState('quizHistory');
+      if (!savedHistory) savedHistory = JSON.parse(localStorage.getItem('myVocabHistory')) || [];
+      quizHistory = savedHistory;
+
+      let savedPaused = await idbGetState('pausedQuizzes');
+      if (!savedPaused) savedPaused = JSON.parse(localStorage.getItem('myVocabPausedQuizzes')) || [];
+      pausedQuizzes = savedPaused;
+
+      let savedKey = await idbGetState('gemini_api_key');
+      if (!savedKey) savedKey = localStorage.getItem('gemini_api_key') || '';
+      if (savedKey) document.getElementById('api-key-input').value = savedKey;
+
+      const allTracks = await idbGetAllAudioTracks();
+      allTracks.forEach(tr => {
+        if (tr.folderId) folderAudioMap[tr.folderId] = tr;
+      });
+
+      saveToStorage(true);
+      cleanExpiredPausedQuizzes();
+      updateFolderDropdowns();
+      renderMainFolderPage();
+      renderPausedQuizzesList();
+      updateStorageQuotaUI();
+    } finally {
+      await splashMinDelay;
+      finishAppSplashTransition();
+      setTimeout(() => triggerBackgroundToeicGeneration(), 1200);
+    }
+  }
+
+  async function saveApiKey() {
+    const key = document.getElementById('api-key-input').value.trim();
+    if (!key) { alert('請先貼上 API Key 喔！'); return; }
+    await idbSetState('gemini_api_key', key);
+    localStorage.setItem('gemini_api_key', key);
+    alert('API Key 已儲存！');
+    triggerBackgroundToeicGeneration();
+  }
+
+  async function updateStorageQuotaUI() {
+    const infoEl = document.getElementById('storage-info-text');
+    const barEl = document.getElementById('storage-bar-fill');
+    if (navigator.storage && navigator.storage.estimate) {
+      try {
+        const est = await navigator.storage.estimate();
+        const usedMB = (est.usage / (1024 * 1024)).toFixed(2);
+        const quotaGB = (est.quota / (1024 * 1024 * 1024)).toFixed(2);
+        const pct = Math.min(100, Math.max(1, Math.round((est.usage / est.quota) * 100)));
+        barEl.style.width = `${pct}%`;
+        infoEl.innerText = `目前已使用：${usedMB} MB ／ 裝置可用總額度：約 ${quotaGB} GB（免費本機空間）`;
+      } catch (e) {
+        infoEl.innerText = '已啟用 IndexedDB 本機大容量儲存空間';
+      }
+    }
+  }
+
+  let isBgAiRunning = false;
+  async function triggerBackgroundToeicGeneration() {
+    if (isBgAiRunning) return;
+    const apiKey = document.getElementById('api-key-input').value.trim();
+    if (!apiKey) return;
+
+    const pendingWords = vocabList.filter(v => !v.aiSentence || !v.aiTranslation);
+    if (pendingWords.length === 0) return;
+
+    isBgAiRunning = true;
+    const toastEl = document.getElementById('ai-bg-toast');
+
+    try {
+      for (let i = 0; i < Math.min(pendingWords.length, 30); i += 10) {
+        const batch = pendingWords.slice(i, i + 10);
+        toastEl.style.display = 'block';
+        toastEl.innerText = `背景預先生成多益例句 (${Math.min(i + 10, pendingWords.length)}/${pendingWords.length})...`;
+
+        const wordListStr = batch.map(w => `${w.en} (${w.zh})`).join(', ');
+        const prompt = `請為以下英文單字各造一個簡單的多益職場或生活例句，挖空成 "____"，並附繁體中文翻譯。只回傳純 JSON 陣列：[{"en":"word","sentence":"... ____ ...","translation":"..."}]。單字：${wordListStr}`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${PRIMARY_MODEL}:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { response_mime_type: "application/json" }
+          })
+        });
+
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+
+        const generatedList = JSON.parse(data.candidates[0].content.parts[0].text);
+        generatedList.forEach(item => {
+          const target = vocabList.find(v => v.en.toLowerCase() === (item.en || '').toLowerCase());
+          if (target && item.sentence) {
+            target.aiSentence = item.sentence;
+            target.aiTranslation = item.translation || '';
+          }
+        });
+
+        saveToStorage(true);
+        await new Promise(r => setTimeout(r, 1500));
+      }
+      toastEl.style.display = 'none';
+    } catch (err) {
+      toastEl.style.display = 'none';
+    } finally {
+      isBgAiRunning = false;
+    }
+  }
+
+  let dragType = null;
+  let draggedFolderId = null;
+  let playQueueFolderIds = [];
+  let currentQueueIdx = 0;
+  let currentAudioObjectUrl = null;
+  let loopMode = 'single';
+  const speedOptions = [1.0, 1.25, 0.75];
+  let speedIndex = 0;
+  let isTtsLoopPlaying = false;
+  let ttsLoopDeck = [];
+  let ttsLoopIdx = 0;
+
+  const audioEl = document.getElementById('bg-audio-el');
+
+  audioEl.addEventListener('play', () => {
+    stopVocabTtsLoop();
+    document.getElementById('main-play-pause-btn').innerText = '⏸';
+    updateMediaSessionMetadata();
+  });
+
+  audioEl.addEventListener('pause', () => {
+    document.getElementById('main-play-pause-btn').innerText = '▶';
+  });
+
+  audioEl.addEventListener('timeupdate', () => {
+    const cur = formatSeconds(audioEl.currentTime);
+    const dur = formatSeconds(audioEl.duration || 0);
+    document.getElementById('modal-player-sub').innerText = `${cur} / ${dur}`;
+  });
+
+  audioEl.addEventListener('ended', () => {
+    if (loopMode === 'single') {
+      audioEl.currentTime = 0;
+      audioEl.play();
+    } else {
+      playNextQueueItem();
+    }
+  });
+
+  function formatSeconds(sec) {
+    if (!sec || isNaN(sec)) return '00:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  async function handleFolderAudioUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const folderId = document.getElementById('audio-folder-select').value;
+    const folderObj = folders.find(f => f.id === folderId);
+    if (!folderObj) return;
+
+    const statusEl = document.getElementById('audio-upload-status');
+    statusEl.innerText = '正在將音檔存入大容量資料庫...';
+
+    const trackObj = {
+      id: 'faud_' + folderId,
+      folderId: folderId,
+      folderName: folderObj.name,
+      fileName: file.name,
+      blob: file
+    };
+
+    await idbPutAudioTrack(trackObj);
+    folderAudioMap[folderId] = trackObj;
+
+    statusEl.innerText = `已成功將「${file.name}」綁定至「${folderObj.name}」！`;
+    updateStorageQuotaUI();
+    renderMainFolderPage();
+    event.target.value = '';
+  }
+
+  function handleSpeakerDragStart(event) {
+    dragType = 'speaker';
+    event.dataTransfer.effectAllowed = 'copyMove';
+    event.dataTransfer.setData('text/plain', 'SPEAKER_TOOL');
+  }
+
+  function handleSpeakerClick() {
+    if (currentFolderView && !['UNFAMILIAR_ALL', 'STRANGE_RED', 'ALL'].includes(currentFolderView)) {
+      startPlayingFolderAudio(currentFolderView);
+    } else {
+      openAudioPlayerModal();
+    }
+  }
+
+  function startPlayingFolderAudio(folderId) {
+    if (!playQueueFolderIds.includes(folderId)) playQueueFolderIds.push(folderId);
+    currentQueueIdx = playQueueFolderIds.indexOf(folderId);
+    openAudioPlayerModal();
+    playQueueItemAt(currentQueueIdx);
+  }
+
+  function openAudioPlayerModal() {
+    if (playQueueFolderIds.length === 0 && folders.length > 0) {
+      playQueueFolderIds = [folders[0].id];
+      currentQueueIdx = 0;
+    }
+    renderPlayerQueueList();
+    document.getElementById('audio-player-modal').classList.add('open');
+  }
+
+  function closeAudioPlayerModal() {
+    document.getElementById('audio-player-modal').classList.remove('open');
+  }
+
+  function renderPlayerQueueList() {
+    const listEl = document.getElementById('player-folder-queue-list');
+    listEl.innerHTML = '';
+
+    getFlattenedFolderTree().forEach(f => {
+      const checked = playQueueFolderIds.includes(f.id) ? 'checked' : '';
+      const hasMp3 = !!folderAudioMap[f.id];
+      const isCurrent = playQueueFolderIds[currentQueueIdx] === f.id;
+
+      listEl.innerHTML += `
+        <div class="queue-check-row ${isCurrent ? 'active-track' : ''}" onclick="toggleFolderInQueue('${f.id}')">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" ${checked} style="accent-color:var(--morandi-blue); width:16px; height:16px;" onclick="event.stopPropagation(); toggleFolderInQueue('${f.id}')">
+            <span>${f.name}</span>
+          </div>
+          <span style="font-size:11px; color:var(--text-sub);">${hasMp3 ? '♫ 專屬音檔' : '語音朗讀'}</span>
+        </div>
+      `;
+    });
+  }
+
+  function toggleFolderInQueue(folderId) {
+    if (playQueueFolderIds.includes(folderId)) {
+      if (playQueueFolderIds.length > 1) {
+        playQueueFolderIds = playQueueFolderIds.filter(id => id !== folderId);
+        if (currentQueueIdx >= playQueueFolderIds.length) currentQueueIdx = 0;
+      }
+    } else {
+      playQueueFolderIds.push(folderId);
+    }
+    renderPlayerQueueList();
+  }
+
+  function playQueueItemAt(idx) {
+    if (playQueueFolderIds.length === 0) return;
+    currentQueueIdx = idx % playQueueFolderIds.length;
+    const folderId = playQueueFolderIds[currentQueueIdx];
+    const folderObj = folders.find(f => f.id === folderId);
+    const folderName = folderObj ? folderObj.name : '資料夾';
+
+    stopVocabTtsLoop();
+    renderPlayerQueueList();
+
+    const boundAudio = folderAudioMap[folderId];
+    if (boundAudio && boundAudio.blob) {
+      if (currentAudioObjectUrl) URL.revokeObjectURL(currentAudioObjectUrl);
+      currentAudioObjectUrl = URL.createObjectURL(boundAudio.blob);
+      audioEl.src = currentAudioObjectUrl;
+      audioEl.playbackRate = speedOptions[speedIndex];
+      audioEl.loop = (loopMode === 'single');
+      audioEl.style.display = 'block';
+
+      document.getElementById('modal-player-title').innerText = `${folderName}（${boundAudio.fileName}）`;
+      audioEl.play().catch(() => {});
+      updateMediaSessionMetadata(folderName, boundAudio.fileName);
+    } else {
+      audioEl.pause();
+      audioEl.style.display = 'none';
+      const words = getWordsByFilter(folderId);
+      document.getElementById('modal-player-title').innerText = `${folderName}（自動循環朗讀 ${words.length} 字）`;
+      document.getElementById('modal-player-sub').innerText = '背景單字朗讀模式';
+      if (words.length > 0) startVocabTtsLoopForList(words);
+    }
+  }
+
+  function toggleMainAudioPlay() {
+    const folderId = playQueueFolderIds[currentQueueIdx];
+    const boundAudio = folderAudioMap[folderId];
+
+    if (boundAudio) {
+      if (!audioEl.src) playQueueItemAt(currentQueueIdx);
+      else if (audioEl.paused) audioEl.play();
+      else audioEl.pause();
+    } else {
+      if (isTtsLoopPlaying) {
+        stopVocabTtsLoop();
+        document.getElementById('main-play-pause-btn').innerText = '▶';
+      } else {
+        playQueueItemAt(currentQueueIdx);
+      }
+    }
+  }
+
+  function playPrevQueueItem() {
+    if (playQueueFolderIds.length === 0) return;
+    playQueueItemAt((currentQueueIdx - 1 + playQueueFolderIds.length) % playQueueFolderIds.length);
+  }
+
+  function playNextQueueItem() {
+    if (playQueueFolderIds.length === 0) return;
+    playQueueItemAt((currentQueueIdx + 1) % playQueueFolderIds.length);
+  }
+
+  function cycleLoopMode() {
+    const btn = document.getElementById('loop-mode-btn');
+    if (loopMode === 'single') {
+      loopMode = 'all';
+      audioEl.loop = false;
+      btn.innerText = '勾選輪播';
+    } else {
+      loopMode = 'single';
+      audioEl.loop = true;
+      btn.innerText = '單曲循環';
+    }
+  }
+
+  function cyclePlaybackSpeed() {
+    speedIndex = (speedIndex + 1) % speedOptions.length;
+    const rate = speedOptions[speedIndex];
+    audioEl.playbackRate = rate;
+    document.getElementById('speed-mode-btn').innerText = `${rate.toFixed(2).replace(/\.00$/, '.0')}x`;
+  }
+
+  function updateMediaSessionMetadata(title = 'Daily Vocab Note', sub = '背景單字聽力') {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title, artist: sub, album: 'Daily Vocab Note',
+        artwork: [{ src: './icon.png', sizes: '512x512', type: 'image/png' }]
+      });
+      navigator.mediaSession.setActionHandler('play', () => toggleMainAudioPlay());
+      navigator.mediaSession.setActionHandler('pause', () => toggleMainAudioPlay());
+      navigator.mediaSession.setActionHandler('previoustrack', () => playPrevQueueItem());
+      navigator.mediaSession.setActionHandler('nexttrack', () => playNextQueueItem());
+    }
+  }
+
+  function startVocabTtsLoopForList(list) {
+    isTtsLoopPlaying = true;
+    ttsLoopDeck = [...list];
+    ttsLoopIdx = 0;
+    document.getElementById('main-play-pause-btn').innerText = '⏸';
+    speakNextWordInLoop();
+  }
+
+  function stopVocabTtsLoop() {
+    isTtsLoopPlaying = false;
+    window.speechSynthesis.cancel();
+  }
+
+  function speakNextWordInLoop() {
+    if (!isTtsLoopPlaying || ttsLoopDeck.length === 0) return;
+    const item = ttsLoopDeck[ttsLoopIdx];
+    const cleanZh = stripEnglishFromChinese(item.zh).replace(/[;；]/g, '，');
+    document.getElementById('modal-player-sub').innerText = `朗讀中 (${ttsLoopIdx + 1}/${ttsLoopDeck.length})：${item.en} — ${cleanZh}`;
+
+    window.speechSynthesis.cancel();
+    const uEn1 = new SpeechSynthesisUtterance(item.en);
+    uEn1.lang = 'en-US';
+    uEn1.rate = 0.9 * speedOptions[speedIndex];
+
+    const uEn2 = new SpeechSynthesisUtterance(item.en);
+    uEn2.lang = 'en-US';
+    uEn2.rate = 0.85 * speedOptions[speedIndex];
+
+    const uZh = new SpeechSynthesisUtterance(cleanZh);
+    uZh.lang = 'zh-TW';
+    uZh.rate = 1.0 * speedOptions[speedIndex];
+
+    uZh.onend = () => {
+      if (!isTtsLoopPlaying) return;
+      ttsLoopIdx = (ttsLoopIdx + 1) % ttsLoopDeck.length;
+      if (ttsLoopIdx === 0 && loopMode === 'all' && playQueueFolderIds.length > 1) {
+        playNextQueueItem();
+      } else {
+        setTimeout(speakNextWordInLoop, 550);
+      }
+    };
+
+    window.speechSynthesis.speak(uEn1);
+    window.speechSynthesis.speak(uEn2);
+    window.speechSynthesis.speak(uZh);
+  }
+
+  function getTileFolderSvg(colorHex) {
+    return `
+      <svg viewBox="0 0 110 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M8 18C8 12.4772 12.4772 8 18 8H42C44.8 8 47.4 9.2 49.2 11.3L54 17H92C97.5228 17 102 21.4772 102 27V72C102 77.5228 97.5228 82 92 82H18C12.4772 82 8 77.5228 8 72V18Z" fill="${colorHex}"/>
+        <rect x="16" y="23" width="78" height="14" rx="4" fill="#FAF8F5" fill-opacity="0.88"/>
+        <path d="M8 31C8 27.6863 10.6863 25 14 25H96C99.3137 25 102 27.6863 102 31V72C102 77.5228 97.5228 82 92 82H18C12.4772 82 8 77.5228 8 72V31Z" fill="${colorHex}"/>
+        <path d="M8 31C8 27.6863 10.6863 25 14 25H96C99.3137 25 102 27.6863 102 31V72C102 77.5228 97.5228 82 92 82H18C12.4772 82 8 77.5228 8 72V31Z" fill="white" fill-opacity="0.14"/>
+      </svg>
+    `;
+  }
+
+  function cleanExpiredPausedQuizzes() {
+    const nowTs = Date.now();
+    const valid = pausedQuizzes.filter(pq => (nowTs - pq.savedAt) < SEVEN_DAYS_MS);
+    if (valid.length !== pausedQuizzes.length) {
+      pausedQuizzes = valid;
+      idbSetState('pausedQuizzes', pausedQuizzes);
+    }
+  }
+
+  let currentFolderView = null;
+  let isSelectMode = false;
+  let selectedWordIds = new Set();
+  let allSelected = true;
+  let fcDeck = [];
+  let fcIndex = 0;
+
+  let isQuizInProgress = false;
+  let activePausedId = null;
+  let sessionPool = [];
+  let sessionTotal = 0;
+  let sessionCurrentIdx = 0;
+  let sessionScore = 0;
+  let sessionWrongDetails = [];
+  let sessionMode = 'en2zh';
+  let sessionFolder = 'ALL';
+  let currentTargetObj = null;
+  let currentQuestionPrompt = '';
+  let currentAnswer = null;
+  let currentTranslation = '';
+
+  function getFormattedNowTime() {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hour = String(now.getHours()).padStart(2, '0');
+    const minute = String(now.getMinutes()).padStart(2, '0');
+    return `${month}/${day} ${hour}:${minute}`;
+  }
+
+  function getFolderDisplayTitle(folderKey) {
+    const folderObj = folders.find(f => f.id === folderKey);
+    const map = {
+      'ALL': '全部單字庫',
+      'UNFAMILIAR_ALL': '不熟單字型檔',
+      'STRANGE_RED': '陌生單字型檔'
+    };
+    return map[folderKey] || (folderObj ? folderObj.name : folderKey);
+  }
+
+  function getFlattenedFolderTree(parentId = null, depth = 0) {
+    let result = [];
+    const children = folders.filter(f => (f.parentId || null) === parentId);
+    children.forEach(child => {
+      result.push({ ...child, depth });
+      result = result.concat(getFlattenedFolderTree(child.id, depth + 1));
+    });
+    return result;
+  }
+
+  function getWordsByFilter(filterKey) {
+    if (!filterKey || filterKey === 'ALL') return vocabList;
+    if (filterKey === 'UNFAMILIAR_ALL') {
+      return vocabList.filter(v => v.markLevel === 'unfamiliar' || v.markLevel === 'strange');
+    }
+    if (filterKey === 'STRANGE_RED') {
+      return vocabList.filter(v => v.markLevel === 'strange');
+    }
+
+    const rootObj = folders.find(f => f.id === filterKey || f.name === filterKey);
+    if (!rootObj) return vocabList.filter(v => v.folder === filterKey);
+
+    let targetNames = [rootObj.name];
+    function collectChildrenNames(pid) {
+      folders.filter(f => f.parentId === pid).forEach(sub => {
+        targetNames.push(sub.name);
+        collectChildrenNames(sub.id);
+      });
+    }
+    collectChildrenNames(rootObj.id);
+
+    return vocabList.filter(v => targetNames.includes(v.folder));
+  }
+
+  function switchTab(tab) {
+    clearTimeout(nextQuestionTimer);
+    if (isQuizInProgress && tab !== 'quiz') autoSaveCurrentQuizProgress(true);
+
+    closeAllMenus();
+    closeAllCustomSelects();
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+
+    const tabMap = { 'db': 0, 'cards': 1, 'quiz': 2, 'history': 3, 'import': 4, 'settings': 5 };
+    document.querySelectorAll('.nav-btn')[tabMap[tab]].classList.add('active');
+    document.getElementById(`tab-${tab}`).classList.add('active');
+
+    if (tab === 'db') {
+      updateFolderDropdowns();
+      navigateToFolder(null);
+    } else if (tab === 'cards') {
+      updateFolderDropdowns();
+      initFlashcards();
+    } else if (tab === 'quiz') {
+      updateFolderDropdowns();
+      resetQuizToSetup();
+    } else if (tab === 'history') {
+      renderHistoryList();
+    } else if (tab === 'import') {
+      updateFolderDropdowns();
+    } else if (tab === 'settings') {
+      updateStorageQuotaUI();
+    }
+  }
+
+  function updateFolderDropdowns() {
+    const importSelect = document.getElementById('import-folder-select');
+    const batchSelect = document.getElementById('batch-folder-select');
+    const audioFolderSelect = document.getElementById('audio-folder-select');
+    const quizSelect = document.getElementById('quiz-folder-select');
+    const fcSelect = document.getElementById('fc-folder-select');
+    const bulkMoveSelect = document.getElementById('bulk-move-target');
+
+    const prevImportVal = importSelect.value;
+    const prevBatchVal = batchSelect.value;
+    const prevAudioVal = audioFolderSelect.value;
+    const prevQuizVal = quizSelect.value;
+    const prevFcVal = fcSelect.value;
+
+    const treeList = getFlattenedFolderTree();
+    let optionsByNameHtml = '';
+    let optionsByIdHtml = '';
+
+    treeList.forEach(f => {
+      const prefix = f.depth > 0 ? ' '.repeat(f.depth) + '└─ ' : '';
+      optionsByNameHtml += `<option value="${f.name}">${prefix}${f.name}</option>`;
+      optionsByIdHtml += `<option value="${f.id}">${prefix}${f.name}</option>`;
+    });
+
+    importSelect.innerHTML = optionsByNameHtml;
+    batchSelect.innerHTML = optionsByNameHtml;
+    bulkMoveSelect.innerHTML = optionsByNameHtml;
+    audioFolderSelect.innerHTML = optionsByIdHtml;
+
+    if (folders.some(f => f.name === prevImportVal)) importSelect.value = prevImportVal;
+    if (folders.some(f => f.name === prevBatchVal)) batchSelect.value = prevBatchVal;
+    if (folders.some(f => f.id === prevAudioVal)) audioFolderSelect.value = prevAudioVal;
+
+    const unfamiliarCount = getWordsByFilter('UNFAMILIAR_ALL').length;
+    const strangeCount = getWordsByFilter('STRANGE_RED').length;
+
+    let filterOptionsHtml = `
+      <option value="ALL">全部 (${vocabList.length} 個)</option>
+      <option value="UNFAMILIAR_ALL">不熟單字型檔 (${unfamiliarCount} 個)</option>
+      <option value="STRANGE_RED">陌生單字型檔 (${strangeCount} 個)</option>
+    `;
+
+    treeList.forEach(f => {
+      const prefix = f.depth > 0 ? ' '.repeat(f.depth) + '└─ ' : '';
+      const count = getWordsByFilter(f.id).length;
+      filterOptionsHtml += `<option value="${f.id}">${prefix}${f.name} (${count} 個)</option>`;
+    });
+
+    quizSelect.innerHTML = filterOptionsHtml;
+    fcSelect.innerHTML = filterOptionsHtml;
+
+    if (prevQuizVal) quizSelect.value = prevQuizVal;
+    if (prevFcVal) fcSelect.value = prevFcVal;
+
+    refreshAllCustomSelects();
+  }
+
+  function openCsvHelpModal() { document.getElementById('csv-help-modal').classList.add('open'); }
+  function closeCsvHelpModal() { document.getElementById('csv-help-modal').classList.remove('open'); }
+
+  function toggleTopMenu() {
+    closeWordCardMenus();
+    closeAllCustomSelects();
+    document.getElementById('top-dots-dropdown').classList.toggle('open');
+  }
+
+  function closeWordCardMenus() {
+    document.querySelectorAll('.word-card-menu').forEach(m => m.classList.remove('open'));
+  }
+
+  function closeAllMenus() {
+    document.getElementById('top-dots-dropdown').classList.remove('open');
+    closeWordCardMenus();
+  }
+
+  function toggleSelectModeFromMenu() {
+    closeAllMenus();
+    if (currentFolderView === null) navigateToFolder('ALL');
+    toggleSelectMode();
+  }
+
+  function navigateToFolder(folderKey) {
+    currentFolderView = folderKey;
+    isSelectMode = false;
+    selectedWordIds.clear();
+    updateSelectModeUI();
+    renderMainFolderPage();
+  }
+
+  function goBackOneLevel() {
+    if (!currentFolderView) return;
+    if (['UNFAMILIAR_ALL', 'STRANGE_RED', 'ALL'].includes(currentFolderView)) {
+      navigateToFolder(null);
+      return;
+    }
+    const currObj = folders.find(f => f.id === currentFolderView);
+    navigateToFolder(currObj && currObj.parentId ? currObj.parentId : null);
+  }
+
+  function renderMainFolderPage() {
+    const breadcrumbEl = document.getElementById('breadcrumb-bar');
+    const gridEl = document.getElementById('folder-grid');
+    const insideWordsContainer = document.getElementById('inside-words-container');
+    const dropRootZone = document.getElementById('drop-root-zone');
+
+    gridEl.innerHTML = '';
+    dropRootZone.classList.remove('visible');
+
+    if (currentFolderView === null) {
+      breadcrumbEl.innerHTML = `<span>我的單字型檔</span>`;
+      insideWordsContainer.style.display = 'none';
+
+      const unfamiliarCount = getWordsByFilter('UNFAMILIAR_ALL').length;
+      const strangeCount = getWordsByFilter('STRANGE_RED').length;
+
+      gridEl.innerHTML += `
+        <div class="folder-tile" onclick="navigateToFolder('UNFAMILIAR_ALL')">
+          <div class="folder-block-graphic">${getTileFolderSvg('#D9B873')}</div>
+          <div class="folder-tile-name">不熟單字型檔</div>
+          <div class="folder-tile-meta">${unfamiliarCount} 個單字</div>
+        </div>
+        <div class="folder-tile" onclick="navigateToFolder('STRANGE_RED')">
+          <div class="folder-block-graphic">${getTileFolderSvg('#C87D74')}</div>
+          <div class="folder-tile-name">陌生單字型檔</div>
+          <div class="folder-tile-meta">${strangeCount} 個單字</div>
+        </div>
+      `;
+
+      folders.filter(f => !f.parentId).forEach(f => {
+        gridEl.innerHTML += buildDraggableFolderTileHtml(f);
+      });
+      return;
+    }
+
+    if (['UNFAMILIAR_ALL', 'STRANGE_RED', 'ALL'].includes(currentFolderView)) {
+      const titles = {
+        'UNFAMILIAR_ALL': '不熟單字型檔',
+        'STRANGE_RED': '陌生單字型檔',
+        'ALL': '全部單字'
+      };
+      breadcrumbEl.innerHTML = `
+        <button class="back-pill-btn" onclick="navigateToFolder(null)">返回</button>
+        <span>${titles[currentFolderView]}</span>
+      `;
+      insideWordsContainer.style.display = 'flex';
+      renderWordListForCurrentView();
+      return;
+    }
+
+    const currFolder = folders.find(f => f.id === currentFolderView);
+    if (!currFolder) { navigateToFolder(null); return; }
+
+    breadcrumbEl.innerHTML = `
+      <button class="back-pill-btn" onclick="goBackOneLevel()">返回</button>
+      <span>${currFolder.name}</span>
+    `;
+
+    const subFolders = folders.filter(f => f.parentId === currFolder.id);
+    if (subFolders.length > 0) {
+      dropRootZone.classList.add('visible');
+      subFolders.forEach(sub => { gridEl.innerHTML += buildDraggableFolderTileHtml(sub); });
+    }
+
+    insideWordsContainer.style.display = 'flex';
+    renderWordListForCurrentView();
+  }
+
+  function buildDraggableFolderTileHtml(folderObj) {
+    const totalCount = getWordsByFilter(folderObj.id).length;
+    const subCount = folders.filter(sub => sub.parentId === folderObj.id).length;
+    const metaText = subCount > 0 ? `${subCount} 子夾 · ${totalCount} 字` : `${totalCount} 個單字`;
+    const hasAudioBadge = folderAudioMap[folderObj.id]
+      ? `<div class="folder-audio-badge">♫</div>`
+      : '';
+
+    return `
+      <div class="folder-tile" data-folder-id="${folderObj.id}"
+           draggable="true"
+           ondragstart="handleFolderDragStart(event, '${folderObj.id}')"
+           ondragend="handleDragEnd(event)"
+           ondragover="handleDragOver(event)"
+           ondragleave="handleDragLeave(event)"
+           ondrop="handleDropOnFolder(event, '${folderObj.id}')"
+           onclick="navigateToFolder('${folderObj.id}')">
+        <div class="folder-block-graphic">
+          ${getTileFolderSvg(folderObj.color || '#7B9095')}
+          ${hasAudioBadge}
+          <button class="folder-tile-dots" onclick="event.stopPropagation(); openFolderModal('edit', '${folderObj.id}')">⋮</button>
+        </div>
+        <div class="folder-tile-name">${folderObj.name}</div>
+        <div class="folder-tile-meta">${metaText}</div>
+      </div>
+    `;
+  }
+
+  function handleFolderDragStart(event, folderId) {
+    dragType = 'folder';
+    draggedFolderId = folderId;
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', folderId);
+    setTimeout(() => { if (event.target) event.target.classList.add('dragging'); }, 0);
+  }
+
+  function handleDragEnd() {
+    dragType = null;
+    draggedFolderId = null;
+    document.querySelectorAll('.folder-tile').forEach(el => el.classList.remove('dragging', 'drag-over'));
+    const rootZone = document.getElementById('drop-root-zone');
+    if (rootZone) rootZone.classList.remove('drag-over');
+  }
+
+  function handleDragOver(event) {
+    event.preventDefault();
+    event.currentTarget.classList.add('drag-over');
+  }
+
+  function handleDragLeave(event) {
+    event.currentTarget.classList.remove('drag-over');
+  }
+
+  function isDescendantFolder(sourceId, targetId) {
+    const children = folders.filter(f => f.parentId === sourceId);
+    for (let child of children) {
+      if (child.id === targetId || isDescendantFolder(child.id, targetId)) return true;
+    }
+    return false;
+  }
+
+  function handleDropOnFolder(event, targetFolderId) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.classList.remove('drag-over');
+    const payload = event.dataTransfer.getData('text/plain');
+
+    if (dragType === 'speaker' || payload === 'SPEAKER_TOOL') {
+      dragType = null;
+      startPlayingFolderAudio(targetFolderId);
+      return;
+    }
+
+    const sourceId = draggedFolderId || payload;
+    if (!sourceId || sourceId === targetFolderId || isDescendantFolder(sourceId, targetFolderId)) return;
+
+    const sourceObj = folders.find(f => f.id === sourceId);
+    if (sourceObj) {
+      sourceObj.parentId = targetFolderId;
+      saveToStorage(true);
+      updateFolderDropdowns();
+      renderMainFolderPage();
+    }
+  }
+
+  function handleDropToRoot(event) {
+    event.preventDefault();
+    event.currentTarget.classList.remove('drag-over');
+    if (dragType === 'speaker') return;
+    const sourceId = draggedFolderId || event.dataTransfer.getData('text/plain');
+    const sourceObj = folders.find(f => f.id === sourceId);
+    if (sourceObj) {
+      sourceObj.parentId = null;
+      saveToStorage(true);
+      updateFolderDropdowns();
+      renderMainFolderPage();
+    }
+  }
+
+  function renderModalColorPalette() {
+    const el = document.getElementById('modal-color-palette');
+    el.innerHTML = '';
+    MORANDI_COLORS.forEach(c => {
+      const sel = c.hex === modalSelectedColor ? 'selected' : '';
+      el.innerHTML += `<div class="color-dot ${sel}" style="background:${c.hex};" onclick="modalSelectedColor='${c.hex}'; renderModalColorPalette();"></div>`;
+    });
+  }
+
+  function openFolderModal(mode, folderId = null) {
+    closeAllMenus();
+    modalMode = mode;
+    editingFolderId = folderId;
+
+    const titleEl = document.getElementById('modal-title');
+    const nameInput = document.getElementById('modal-folder-name');
+    const parentSelect = document.getElementById('modal-parent-select');
+    const delBtn = document.getElementById('modal-delete-folder-btn');
+
+    const treeList = getFlattenedFolderTree();
+    let parentOptions = `<option value="">（最上層首頁 — 母資料夾）</option>`;
+    treeList.forEach(f => {
+      if (mode === 'edit' && (f.id === folderId || isDescendantFolder(folderId, f.id))) return;
+      const prefix = f.depth > 0 ? ' '.repeat(f.depth) + '└─ ' : '';
+      parentOptions += `<option value="${f.id}">${prefix}${f.name}</option>`;
+    });
+    parentSelect.innerHTML = parentOptions;
+
+    if (mode === 'create') {
+      titleEl.innerText = '新增資料夾';
+      nameInput.value = '';
+      modalSelectedColor = MORANDI_COLORS[0].hex;
+      parentSelect.value = (currentFolderView && !['UNFAMILIAR_ALL', 'STRANGE_RED', 'ALL'].includes(currentFolderView)) ? currentFolderView : '';
+      delBtn.style.display = 'none';
+    } else {
+      const target = folders.find(f => f.id === folderId);
+      if (!target) return;
+      titleEl.innerText = '編輯資料夾';
+      nameInput.value = target.name;
+      modalSelectedColor = target.color || MORANDI_COLORS[0].hex;
+      parentSelect.value = target.parentId || '';
+      delBtn.style.display = 'block';
+    }
+
+    renderModalColorPalette();
+    refreshAllCustomSelects();
+    document.getElementById('folder-modal').classList.add('open');
+  }
+
+  function closeFolderModal() { document.getElementById('folder-modal').classList.remove('open'); }
+
+  function confirmFolderModal() {
+    const name = document.getElementById('modal-folder-name').value.trim();
+    const parentId = document.getElementById('modal-parent-select').value || null;
+    if (!name) { alert('請輸入資料夾名稱喔！'); return; }
+
+    if (modalMode === 'create') {
+      if (folders.some(f => f.name === name)) { alert('這個資料夾名稱已經存在囉！'); return; }
+      folders.push({ id: 'f_' + Date.now(), name, parentId, color: modalSelectedColor });
+    } else {
+      const target = folders.find(f => f.id === editingFolderId);
+      if (target) {
+        const oldName = target.name;
+        if (oldName !== name && folders.some(f => f.name === name)) { alert('這個資料夾名稱已經存在囉！'); return; }
+        vocabList.forEach(v => { if (v.folder === oldName) v.folder = name; });
+        target.name = name;
+        target.parentId = parentId;
+        target.color = modalSelectedColor;
+      }
+    }
+
+    saveToStorage(true);
+    updateFolderDropdowns();
+    closeFolderModal();
+    renderMainFolderPage();
+  }
+
+  async function deleteEditingFolder() {
+    if (!editingFolderId) return;
+    if (folders.length <= 1) { alert('至少需要保留一個自訂資料夾喔！'); return; }
+
+    const target = folders.find(f => f.id === editingFolderId);
+    if (!target) return;
+
+    const ok = await openCustomConfirm(
+      '刪除資料夾',
+      `確定要刪除「<strong style="color:var(--text-main);">${target.name}</strong>」資料夾嗎？裡面的單字與子資料夾會自動往上移動。`
+    );
+    if (!ok) return;
+
+    const fallbackFolder = folders.find(f => f.id !== editingFolderId);
+    vocabList.forEach(v => { if (v.folder === target.name) v.folder = fallbackFolder.name; });
+    folders.forEach(f => { if (f.parentId === editingFolderId) f.parentId = target.parentId || null; });
+
+    folders = folders.filter(f => f.id !== editingFolderId);
+    if (currentFolderView === editingFolderId) currentFolderView = target.parentId || null;
+
+    saveToStorage(true);
+    updateFolderDropdowns();
+    closeFolderModal();
+    renderMainFolderPage();
+  }
+
+  async function deleteSingleWordItem(wordId) {
+    const targetWord = vocabList.find(v => v.id === wordId);
+    const wordLabel = targetWord ? `「<strong style="color:var(--text-main);">${targetWord.en}</strong>」` : '這個單字';
+
+    const ok = await openCustomConfirm('刪除單字', `確定要刪除${wordLabel}嗎？`);
+    if (!ok) return;
+
+    vocabList = vocabList.filter(v => v.id !== wordId);
+    saveToStorage(true);
+    updateFolderDropdowns();
+    renderWordListForCurrentView();
+  }
+
+  function getDirectOrFilteredWords() {
+    if (currentFolderView === 'ALL') return vocabList;
+    if (currentFolderView === 'UNFAMILIAR_ALL') return vocabList.filter(v => v.markLevel === 'unfamiliar' || v.markLevel === 'strange');
+    if (currentFolderView === 'STRANGE_RED') return vocabList.filter(v => v.markLevel === 'strange');
+    const currObj = folders.find(f => f.id === currentFolderView);
+    if (!currObj) return [];
+    const directWords = vocabList.filter(v => v.folder === currObj.name);
+    return directWords.length > 0 ? directWords : getWordsByFilter(currObj.id);
+  }
+
+  function jumpToFlashcardForCurrentFolder() {
+    const targetFilter = currentFolderView || 'ALL';
+    switchTab('cards');
+    const fcSelect = document.getElementById('fc-folder-select');
+    if (fcSelect) {
+      fcSelect.value = targetFilter;
+      if (fcSelect._rebuildCustomSelect) fcSelect._rebuildCustomSelect();
+      initFlashcards();
+    }
+  }
+
+  function toggleWordCardMenu(event, wordId) {
+    event.stopPropagation();
+    const targetMenu = document.getElementById(`word-menu-${wordId}`);
+    const isAlreadyOpen = targetMenu && targetMenu.classList.contains('open');
+    closeAllMenus();
+    closeAllCustomSelects();
+    if (targetMenu && !isAlreadyOpen) targetMenu.classList.add('open');
+  }
+
+  function speakSingleWordOnly(event, wordText) {
+    event.stopPropagation();
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(wordText);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.92;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function renderWordListForCurrentView() {
+    const words = getDirectOrFilteredWords();
+    document.getElementById('inside-words-title').innerText = `單字列表 (${words.length} 個)`;
+    const listEl = document.getElementById('word-list');
+
+    if (words.length === 0) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-sub); font-size:13px;">此資料夾目前還沒有單字。</div>`;
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    words.forEach(item => {
+      normalizeWordItem(item);
+      let levelClass = '';
+      if (item.markLevel === 'familiar') levelClass = 'level-familiar';
+      else if (item.markLevel === 'unfamiliar') levelClass = 'level-unfamiliar';
+      else if (item.markLevel === 'strange') levelClass = 'level-strange';
+
+      const isChecked = selectedWordIds.has(item.id) ? 'checked' : '';
+      const checkboxHtml = isSelectMode
+        ? `<input type="checkbox" class="word-select-cb" ${isChecked} onchange="toggleWordSelection(${item.id})">`
+        : '';
+
+      const meaningsHtml = item.meanings.map(m => `
+        <div class="meaning-line">
+          ${m.pos ? `<span class="pos-inline">${m.pos}</span>` : ''}<span>${m.zh}</span>
+        </div>
+      `).join('');
+
+      const rightDotsHtml = isSelectMode ? '' : `
+        <div class="word-dots-wrap">
+          <button type="button" class="plain-dots-btn" onclick="toggleWordCardMenu(event, ${item.id})">⋮</button>
+          <div class="word-card-menu" id="word-menu-${item.id}" onclick="event.stopPropagation();">
+            <div class="word-menu-levels">
+              <button type="button" class="level-circle-opt" onclick="changeWordMark(${item.id}, 'unread'); closeAllMenus();"><span class="circle-sym sym-unread">○</span><span>未讀</span></button>
+              <button type="button" class="level-circle-opt" onclick="changeWordMark(${item.id}, 'familiar'); closeAllMenus();"><span class="circle-sym sym-familiar">●</span><span>熟悉</span></button>
+              <button type="button" class="level-circle-opt" onclick="changeWordMark(${item.id}, 'unfamiliar'); closeAllMenus();"><span class="circle-sym sym-unfamiliar">●</span><span>不熟</span></button>
+              <button type="button" class="level-circle-opt" onclick="changeWordMark(${item.id}, 'strange'); closeAllMenus();"><span class="circle-sym sym-strange">●</span><span>陌生</span></button>
+            </div>
+            <button type="button" class="dropdown-item" onclick="closeAllMenus(); openEditWordModal(${item.id});">編輯單字</button>
+            <button type="button" class="dropdown-item" style="color:var(--morandi-red-tx);" onclick="closeAllMenus(); deleteSingleWordItem(${item.id});">刪除單字</button>
+          </div>
+        </div>
+      `;
+
+      const safeWordForJs = (item.en || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+      const div = document.createElement('div');
+      div.className = `word-item ${levelClass}`;
+      div.innerHTML = `
+        ${checkboxHtml}
+        <div class="word-speak-area" title="點擊唸出單字" onclick="speakSingleWordOnly(event, '${safeWordForJs}')">
+          <div style="font-size:16px; font-weight:bold; color:var(--text-main);">${item.en}</div>
+          <div class="word-meanings-stack">${meaningsHtml}</div>
+        </div>
+        ${rightDotsHtml}
+      `;
+      fragment.appendChild(div);
+    });
+
+    listEl.innerHTML = '';
+    listEl.appendChild(fragment);
+  }
+
+  function openEditWordModal(wordId) {
+    const target = vocabList.find(v => v.id === wordId);
+    if (!target) return;
+    normalizeWordItem(target);
+    editingWordId = wordId;
+    document.getElementById('edit-word-en').value = target.en;
+    const container = document.getElementById('edit-meanings-container');
+    container.innerHTML = '';
+    target.meanings.forEach(m => addEditMeaningRow(m.pos, m.zh));
+    document.getElementById('edit-word-modal').classList.add('open');
+  }
+
+  function addEditMeaningRow(posVal = '', zhVal = '') {
+    const container = document.getElementById('edit-meanings-container');
+    const row = document.createElement('div');
+    row.style.display = 'flex';
+    row.style.gap = '6px';
+    row.className = 'edit-meaning-row';
+    row.innerHTML = `
+      <input type="text" class="edit-m-pos" value="${posVal}" placeholder="詞性" style="flex:1; margin-top:0;">
+      <input type="text" class="edit-m-zh" value="${zhVal}" placeholder="中文意思" style="flex:2.2; margin-top:0;">
+    `;
+    container.appendChild(row);
+  }
+
+  function closeEditWordModal() {
+    document.getElementById('edit-word-modal').classList.remove('open');
+    editingWordId = null;
+  }
+
+  function saveEditedWord() {
+    const target = vocabList.find(v => v.id === editingWordId);
+    if (!target) return;
+    const newEn = document.getElementById('edit-word-en').value.trim();
+    if (!newEn) { alert('英文單字不能空白喔！'); return; }
+
+    const newMeanings = [];
+    document.querySelectorAll('.edit-meaning-row').forEach(r => {
+      const p = r.querySelector('.edit-m-pos').value.trim();
+      const z = stripEnglishFromChinese(r.querySelector('.edit-m-zh').value);
+      if (z) newMeanings.push({ pos: p, zh: z });
+    });
+
+    if (newMeanings.length === 0) { alert('請至少填寫一組有效的中文意思喔！'); return; }
+
+    target.en = newEn;
+    target.meanings = newMeanings;
+    normalizeWordItem(target);
+    saveToStorage(true);
+    closeEditWordModal();
+    renderWordListForCurrentView();
+  }
+
+  function toggleSelectMode() {
+    isSelectMode = !isSelectMode;
+    selectedWordIds.clear();
+    updateSelectModeUI();
+    renderWordListForCurrentView();
+  }
+
+  function updateSelectModeUI() {
+    const toolbar = document.getElementById('bulk-toolbar');
+    const menuBtn = document.getElementById('menu-select-words-btn');
+    toolbar.style.display = isSelectMode ? 'flex' : 'none';
+    menuBtn.innerText = isSelectMode ? '結束選取整理' : '選取單字整理';
+    document.getElementById('selected-count-num').innerText = selectedWordIds.size;
+  }
+
+  function toggleWordSelection(id) {
+    if (selectedWordIds.has(id)) selectedWordIds.delete(id);
+    else selectedWordIds.add(id);
+    document.getElementById('selected-count-num').innerText = selectedWordIds.size;
+  }
+
+  function selectAllWordsInView() {
+    getDirectOrFilteredWords().forEach(item => selectedWordIds.add(item.id));
+    document.getElementById('selected-count-num').innerText = selectedWordIds.size;
+    renderWordListForCurrentView();
+  }
+
+  function deselectAllWordsInView() {
+    selectedWordIds.clear();
+    document.getElementById('selected-count-num').innerText = 0;
+    renderWordListForCurrentView();
+  }
+
+  function bulkMoveSelected() {
+    if (selectedWordIds.size === 0) return;
+    const targetFolder = document.getElementById('bulk-move-target').value;
+    vocabList.forEach(item => { if (selectedWordIds.has(item.id)) item.folder = targetFolder; });
+    saveToStorage(true);
+    updateFolderDropdowns();
+    selectedWordIds.clear();
+    isSelectMode = false;
+    updateSelectModeUI();
+    renderMainFolderPage();
+  }
+
+  async function bulkDeleteSelected() {
+    if (selectedWordIds.size === 0) return;
+    const ok = await openCustomConfirm(
+      '批次刪除單字',
+      `確定要刪除這 <strong style="color:var(--text-main);">${selectedWordIds.size}</strong> 個已選取的單字嗎？（刪除後無法復原）`
+    );
+    if (!ok) return;
+
+    vocabList = vocabList.filter(item => !selectedWordIds.has(item.id));
+    saveToStorage(true);
+    updateFolderDropdowns();
+    selectedWordIds.clear();
+    isSelectMode = false;
+    updateSelectModeUI();
+    renderMainFolderPage();
+  }
+
+  function changeWordMark(id, newLevel) {
+    const target = vocabList.find(v => v.id === id);
+    if (!target) return;
+    target.markLevel = newLevel;
+    if (newLevel === 'unread' || newLevel === 'familiar') target.wrongCount = 0;
+    else if (newLevel === 'unfamiliar' && target.wrongCount < 1) target.wrongCount = 1;
+    else if (newLevel === 'strange' && target.wrongCount < 3) target.wrongCount = 3;
+    saveToStorage(false);
+    renderWordListForCurrentView();
+  }
+
+  function resetSwipeLayerPosition(animateSpring = true) {
+    const swipeLayer = document.getElementById('flashcard-swipe-layer');
+    if (!swipeLayer) return;
+    swipeLayer.classList.remove('fly-out');
+    if (animateSpring) swipeLayer.classList.add('spring-back');
+    else swipeLayer.classList.remove('spring-back');
+    swipeLayer.style.transform = 'translate3d(0px, 0px, 0px) rotate(0deg)';
+    swipeLayer.style.opacity = '1';
+  }
+
+  function initFlashcards() {
+    fcDeck = [...getWordsByFilter(document.getElementById('fc-folder-select').value)];
+    fcIndex = 0;
+    renderFlashcard();
+  }
+
+  function renderFlashcard() {
+    resetSwipeLayerPosition(false);
+    const counterEl = document.getElementById('fc-counter');
+    const cardEl = document.getElementById('flashcard-el');
+    const frontFace = document.getElementById('fc-front-face');
+    const enEl = document.getElementById('fc-en');
+    cardEl.classList.remove('is-flipped');
+    frontFace.classList.remove('bg-familiar', 'bg-unfamiliar', 'bg-strange');
+
+    if (fcDeck.length === 0) {
+      counterEl.innerText = '0 / 0';
+      enEl.style.fontSize = '24px';
+      enEl.innerText = '此範圍沒有單字';
+      document.getElementById('fc-pos').innerText = '';
+      document.getElementById('fc-zh').innerText = '請先匯入或標記單字到此範圍';
+      updateCardMarkButtons('unread');
+      return;
+    }
+
+    const current = fcDeck[fcIndex];
+    normalizeWordItem(current);
+
+    counterEl.innerText = `${fcIndex + 1} / ${fcDeck.length}`;
+    const wordLen = (current.en || '').length;
+    if (wordLen >= 13) enEl.style.fontSize = '23px';
+    else if (wordLen >= 10) enEl.style.fontSize = '27px';
+    else enEl.style.fontSize = '33px';
+
+    enEl.innerText = current.en;
+    document.getElementById('fc-pos').innerText = current.pos || '';
+
+    if (current.markLevel === 'familiar') frontFace.classList.add('bg-familiar');
+    else if (current.markLevel === 'unfamiliar') frontFace.classList.add('bg-unfamiliar');
+    else if (current.markLevel === 'strange') frontFace.classList.add('bg-strange');
+
+    updateCardMarkButtons(current.markLevel || 'unread');
+    document.getElementById('fc-zh').innerHTML = current.meanings.map(m => `
+      <div>${m.pos ? `<span style="font-size:15px; opacity:0.85; margin-right:6px;">${m.pos}</span>` : ''}${m.zh}</div>
+    `).join('');
+  }
+
+  function updateCardMarkButtons(level) {
+    document.getElementById('mark-btn-unread').className = 'fc-mark-btn' + (level === 'unread' ? ' active-unread' : '');
+    document.getElementById('mark-btn-familiar').className = 'fc-mark-btn' + (level === 'familiar' ? ' active-familiar' : '');
+    document.getElementById('mark-btn-unfamiliar').className = 'fc-mark-btn' + (level === 'unfamiliar' ? ' active-unfamiliar' : '');
+    document.getElementById('mark-btn-strange').className = 'fc-mark-btn' + (level === 'strange' ? ' active-strange' : '');
+  }
+
+  function setCardLevel(level) {
+    if (fcDeck.length === 0) return;
+    const current = fcDeck[fcIndex];
+    const targetInDB = vocabList.find(v => v.id === current.id);
+    if (targetInDB) {
+      targetInDB.markLevel = level;
+      if (level === 'unread' || level === 'familiar') targetInDB.wrongCount = 0;
+      else if (level === 'unfamiliar' && targetInDB.wrongCount < 1) targetInDB.wrongCount = 1;
+      else if (level === 'strange' && targetInDB.wrongCount < 3) targetInDB.wrongCount = 3;
+      current.markLevel = level;
+      saveToStorage(false);
+      renderFlashcard();
+    }
+  }
+
+  function flipCard() {
+    if (fcDeck.length === 0) return;
+    document.getElementById('flashcard-el').classList.toggle('is-flipped');
+  }
+
+  function nextCard() {
+    if (fcDeck.length === 0) return;
+    fcIndex = (fcIndex + 1) % fcDeck.length;
+    renderFlashcard();
+  }
+
+  function prevCard() {
+    if (fcDeck.length === 0) return;
+    fcIndex = (fcIndex - 1 + fcDeck.length) % fcDeck.length;
+    renderFlashcard();
+  }
+
+  function shuffleCards() {
+    if (fcDeck.length <= 1) return;
+    fcDeck.sort(() => 0.5 - Math.random());
+    fcIndex = 0;
+    renderFlashcard();
+  }
+
+  function speakCurrentCard() {
+    if (fcDeck.length === 0) return;
+    speakWord(fcDeck[fcIndex].en);
+  }
+
+  // 單字卡翻面與左右斜上滑動（容錯短按翻正反面）
+  (function setupFlashcardSwipeGesture() {
+    const scene = document.getElementById('flashcard-scene');
+    const swipeLayer = document.getElementById('flashcard-swipe-layer');
+    if (!scene || !swipeLayer) return;
+
+    let startX = 0, startY = 0;
+    let dx = 0, dy = 0;
+    let isDragging = false;
+    let isSwipeMoving = false;
+    let isTransitioning = false;
+    let pointerDownTime = 0;
+
+    function computeDiagonalUpTransform(moveX, moveY) {
+      const absX = Math.abs(moveX);
+      const liftY = -Math.min(absX * 0.24, 52) + (moveY * 0.3);
+      const rotateDeg = moveX / 18;
+      return { x: moveX, y: liftY, deg: rotateDeg };
+    }
+
+    function onPointerDown(clientX, clientY, target) {
+      if (isTransitioning || fcDeck.length === 0) return;
+      if (target.closest('.fc-mark-bar') || target.closest('.fc-audio-corner-btn')) return;
+
+      isDragging = true;
+      isSwipeMoving = false;
+      pointerDownTime = Date.now();
+      startX = clientX;
+      startY = clientY;
+      dx = 0;
+      dy = 0;
+      swipeLayer.classList.remove('spring-back', 'fly-out');
+    }
+
+    function onPointerMove(clientX, clientY) {
+      if (!isDragging) return;
+      dx = clientX - startX;
+      dy = clientY - startY;
+      if (Math.abs(dx) > 12) isSwipeMoving = true;
+      if (!isSwipeMoving) return;
+
+      const t = computeDiagonalUpTransform(dx, dy);
+      swipeLayer.style.transform = `translate3d(${t.x}px, ${t.y}px, 0px) rotate(${t.deg}deg)`;
+    }
+
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+
+      const elapsed = Date.now() - pointerDownTime;
+      const totalDist = Math.hypot(dx, dy);
+
+      if (!isSwipeMoving && totalDist <= 12 && elapsed < 650) {
+        resetSwipeLayerPosition(false);
+        flipCard();
+        return;
+      }
+
+      const threshold = 72;
+      if (Math.abs(dx) >= threshold) {
+        isTransitioning = true;
+        const goNext = dx < 0;
+        const dir = dx < 0 ? -1 : 1;
+        const flyX = dir * 340;
+        const flyY = -85;
+        const flyDeg = dir * 18;
+
+        swipeLayer.classList.remove('spring-back');
+        swipeLayer.classList.add('fly-out');
+        swipeLayer.style.transform = `translate3d(${flyX}px, ${flyY}px, 0px) rotate(${flyDeg}deg)`;
+        swipeLayer.style.opacity = '0';
+
+        setTimeout(() => {
+          if (goNext) nextCard();
+          else prevCard();
+          isTransitioning = false;
+        }, 230);
+      } else {
+        resetSwipeLayerPosition(true);
+      }
+    }
+
+    scene.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      onPointerDown(e.touches[0].clientX, e.touches[0].clientY, e.target);
+    }, { passive: true });
+
+    scene.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      if (isSwipeMoving && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    scene.addEventListener('touchend', () => onPointerUp());
+    scene.addEventListener('touchcancel', () => {
+      isDragging = false;
+      resetSwipeLayerPosition(true);
+    });
+
+    scene.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      onPointerDown(e.clientX, e.clientY, e.target);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      onPointerMove(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      onPointerUp();
+    });
+  })();
+
+  function downloadCsvTemplate() {
+    const csvContent = "\uFEFF單字,詞性,中文\nachieve,v.,達成；實現\nprofessional,adj. / n.,專業的 / 專家\n";
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '單字匯入範本.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function handleCsvUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById('status-text');
+    document.getElementById('batch-container').style.display = 'none';
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      const lines = e.target.result.split(/\r?\n/);
+      const pairsMap = new Map();
+
+      lines.forEach((line, index) => {
+        if (!line.trim()) return;
+        const cols = line.split(/,|\t/).map(c => c.replace(/^"|"$/g, '').trim());
+        if (cols.length < 2) return;
+        if (index === 0 && (cols[0].includes('單字') || cols[0].includes('英文') || cols[0].toLowerCase() === 'en')) return;
+        const en = cols[0];
+        if (!en) return;
+
+        let rowMeanings = [];
+        if (cols.length >= 5) {
+          for (let c = 1; c < cols.length; c += 2) {
+            const p = cols[c] || '';
+            const z = stripEnglishFromChinese(cols[c + 1] || '');
+            if (z) rowMeanings.push({ pos: p, zh: z });
+          }
+        } else if (cols.length >= 3) {
+          rowMeanings = parseMeaningsArray(cols[1], cols[2]);
+        } else {
+          rowMeanings = parseMeaningsArray('', cols[1]);
+        }
+
+        const key = en.toLowerCase();
+        if (pairsMap.has(key)) pairsMap.get(key).meanings = pairsMap.get(key).meanings.concat(rowMeanings);
+        else pairsMap.set(key, { en, meanings: rowMeanings });
+      });
+
+      const pairs = Array.from(pairsMap.values()).map(item => ({
+        en: item.en,
+        pos: item.meanings.map(m => m.pos).filter(Boolean).join(' / '),
+        zh: item.meanings.map(m => m.zh).filter(Boolean).join(' / ')
+      }));
+
+      if (pairs.length === 0) status.innerText = 'CSV 檔案裡面沒有讀取到單字。';
+      else {
+        renderBatchList(pairs);
+        status.innerText = `.csv 讀取完成！共 ${pairs.length} 個單字。`;
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+    event.target.value = '';
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function extractTextFromPdf(file) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += content.items.map(item => item.str).join(' ') + '\n';
+      }
+      return fullText.trim();
+    } catch (e) { return ''; }
+  }
+
+  async function callGeminiWithRetry(apiKey, parts, statusEl) {
+    const modelsToTry = [PRIMARY_MODEL, PRIMARY_MODEL, FALLBACK_MODEL];
+    let lastError = null;
+    for (let attempt = 0; attempt < modelsToTry.length; attempt++) {
+      const currentModel = modelsToTry[attempt];
+      try {
+        if (attempt > 0) {
+          statusEl.innerText = `AI 伺服器忙碌中，重試 (${attempt}/2)...`;
+          await new Promise(r => setTimeout(r, 2000));
+        }
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { response_mime_type: "application/json" } })
+        });
+        const data = await response.json();
+        if (data.error) throw new Error(data.error.message);
+        return data.candidates[0].content.parts[0].text;
+      } catch (err) { lastError = err; }
+    }
+    throw lastError;
+  }
+
+  async function handleFileUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const apiKey = document.getElementById('api-key-input').value.trim();
+    if (!apiKey) { alert('請先到「設定」貼上 API Key 喔！'); switchTab('settings'); event.target.value = ''; return; }
+
+    const status = document.getElementById('status-text');
+    document.getElementById('batch-container').style.display = 'none';
+    status.innerText = 'AI 正在辨識單字...';
+
+    try {
+      const basePrompt = `請找出內容中的英文單字，回傳純 JSON 陣列：[{"en":"word","pos":"n.","zh":"純中文"}]。zh 不可包含英文字母或詞性。`;
+      let requestParts = [];
+
+      if (file.type === 'application/pdf') {
+        const extractedText = await extractTextFromPdf(file);
+        if (extractedText.length > 20) requestParts = [{ text: `${basePrompt}\n${extractedText}` }];
+        else requestParts = [{ text: basePrompt }, { inline_data: { mime_type: 'application/pdf', data: await fileToBase64(file) } }];
+      } else {
+        requestParts = [{ text: basePrompt }, { inline_data: { mime_type: file.type || 'image/jpeg', data: await fileToBase64(file) } }];
+      }
+
+      const rawJsonText = await callGeminiWithRetry(apiKey, requestParts, status);
+      const wordPairs = JSON.parse(rawJsonText).map(p => ({
+        en: p.en || '', pos: p.pos || '', zh: stripEnglishFromChinese(p.zh || '')
+      }));
+
+      renderBatchList(wordPairs);
+      status.innerText = `AI 辨識完成！共 ${wordPairs.length} 個單字。`;
+    } catch (err) {
+      status.innerText = `AI 辨識失敗（${err.message}）。`;
+    }
+    event.target.value = '';
+  }
+
+  function renderBatchList(pairs) {
+    const batchListEl = document.getElementById('batch-list');
+    batchListEl.innerHTML = '';
+    if (!pairs || pairs.length === 0) { alert('檔案裡沒有找到單字喔！'); return; }
+
+    document.getElementById('batch-count').innerText = pairs.length;
+    document.getElementById('batch-container').style.display = 'block';
+    allSelected = true;
+
+    pairs.forEach(pair => {
+      batchListEl.innerHTML += `
+        <div class="batch-item">
+          <input type="checkbox" class="batch-check" checked>
+          <input type="text" class="batch-en" value="${pair.en || ''}" placeholder="英文">
+          <input type="text" class="batch-pos" value="${pair.pos || ''}" placeholder="詞性">
+          <input type="text" class="batch-zh" value="${pair.zh || ''}" placeholder="中文">
+        </div>
+      `;
+    });
+  }
+
+  function toggleSelectAll() {
+    allSelected = !allSelected;
+    document.querySelectorAll('.batch-check').forEach(cb => cb.checked = allSelected);
+  }
+
+  function saveBatchWords() {
+    const targetFolder = document.getElementById('batch-folder-select').value;
+    const items = document.querySelectorAll('.batch-item');
+    let addedCount = 0;
+
+    for (let i = items.length - 1; i >= 0; i--) {
+      const checked = items[i].querySelector('.batch-check').checked;
+      const en = items[i].querySelector('.batch-en').value.trim();
+      const pos = items[i].querySelector('.batch-pos').value.trim();
+      const zh = stripEnglishFromChinese(items[i].querySelector('.batch-zh').value);
+
+      if (checked && en && zh) {
+        const meanings = parseMeaningsArray(pos, zh);
+        vocabList.unshift(normalizeWordItem({
+          id: Date.now() + i, en, pos, zh, meanings, folder: targetFolder, wrongCount: 0, markLevel: 'unread'
+        }));
+        addedCount++;
+      }
+    }
+
+    if (addedCount === 0) { alert('沒有勾選有效單字喔！'); return; }
+    saveToStorage(true);
+    updateStorageQuotaUI();
+    document.getElementById('batch-container').style.display = 'none';
+    document.getElementById('status-text').innerText = `已將 ${addedCount} 個單字存入「${targetFolder}」！`;
+    triggerBackgroundToeicGeneration();
+  }
+
+  function saveSingleWord() {
+    const en = document.getElementById('en-input').value.trim();
+    const pos = document.getElementById('pos-input').value.trim();
+    const zh = stripEnglishFromChinese(document.getElementById('zh-input').value);
+    const folder = document.getElementById('import-folder-select').value;
+    if (!en || !zh) { alert('請填寫英文單字與中文意思！'); return; }
+
+    const meanings = parseMeaningsArray(pos, zh);
+    vocabList.unshift(normalizeWordItem({
+      id: Date.now(), en, pos, zh, meanings, folder, wrongCount: 0, markLevel: 'unread'
+    }));
+    saveToStorage(true);
+    updateStorageQuotaUI();
+
+    document.getElementById('en-input').value = '';
+    document.getElementById('pos-input').value = '';
+    document.getElementById('zh-input').value = '';
+    document.getElementById('status-text').innerText = `已將「${en}」存入「${folder}」！`;
+    triggerBackgroundToeicGeneration();
+  }
+
+  function speakWord(text) {
+    stopVocabTtsLoop();
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.9;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function autoSaveCurrentQuizProgress() {
+    if (!isQuizInProgress || sessionCurrentIdx >= sessionTotal) return;
+    if (sessionCurrentIdx === 0 && !activePausedId) return;
+
+    const modeNames = { 'en2zh': '英翻中', 'zh2en': '中翻英', 'audio': '聽力測驗', 'ai_sentence': 'AI 多益核心例句' };
+    const pausedObj = {
+      id: activePausedId || ('pq_' + Date.now()),
+      savedAt: Date.now(),
+      timeStr: getFormattedNowTime(),
+      folderKey: sessionFolder,
+      folderTitle: getFolderDisplayTitle(sessionFolder),
+      mode: sessionMode,
+      modeTitle: modeNames[sessionMode],
+      poolIds: sessionPool.map(w => w.id),
+      total: sessionTotal,
+      currentIdx: sessionCurrentIdx,
+      score: sessionScore,
+      wrongDetails: sessionWrongDetails
+    };
+
+    const existingIdx = pausedQuizzes.findIndex(p => p.id === pausedObj.id);
+    if (existingIdx !== -1) pausedQuizzes[existingIdx] = pausedObj;
+    else pausedQuizzes.unshift(pausedObj);
+
+    activePausedId = pausedObj.id;
+    saveToStorage(true);
+  }
+
+  async function pauseAndSaveQuiz() {
+    clearTimeout(nextQuestionTimer);
+    if (sessionCurrentIdx === 0 && !activePausedId) {
+      const ok = await openCustomConfirm('離開測驗', '目前還沒開始作答第一題，確定要直接離開測驗嗎？');
+      if (!ok) return;
+      isQuizInProgress = false;
+      resetQuizToSetup();
+      return;
+    }
+    autoSaveCurrentQuizProgress();
+    isQuizInProgress = false;
+    resetQuizToSetup();
+  }
+
+  function resetQuizToSetup() {
+    clearTimeout(nextQuestionTimer);
+    isQuizInProgress = false;
+    document.getElementById('quiz-setup-box').style.display = 'flex';
+    document.getElementById('quiz-active-box').style.display = 'none';
+    document.getElementById('quiz-result-box').style.display = 'none';
+    renderPausedQuizzesList();
+  }
+
+  function renderPausedQuizzesList() {
+    cleanExpiredPausedQuizzes();
+    const container = document.getElementById('paused-quizzes-container');
+    const listEl = document.getElementById('paused-quizzes-list');
+
+    if (pausedQuizzes.length === 0) { container.style.display = 'none'; return; }
+    container.style.display = 'block';
+    listEl.innerHTML = '';
+
+    pausedQuizzes.forEach(pq => {
+      const remainDays = Math.max(1, Math.ceil((SEVEN_DAYS_MS - (Date.now() - pq.savedAt)) / (24 * 60 * 60 * 1000)));
+      listEl.innerHTML += `
+        <div class="paused-quiz-card">
+          <div style="flex:1; text-align:left;">
+            <div style="font-weight:bold; font-size:14px; color:var(--text-main);">${pq.folderTitle}（${pq.modeTitle}）</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:3px;">
+              ${pq.timeStr} 暫停 ｜ 進度 <strong>${pq.currentIdx} / ${pq.total}</strong> 題（剩 ${remainDays} 天）
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button class="resume-btn" onclick="resumePausedQuiz('${pq.id}')">繼續</button>
+            <button class="discard-paused-btn" onclick="deletePausedQuiz('${pq.id}')">✕</button>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  function deletePausedQuiz(pausedId) {
+    pausedQuizzes = pausedQuizzes.filter(p => p.id !== pausedId);
+    saveToStorage(true);
+    renderPausedQuizzesList();
+  }
+
+  function resumePausedQuiz(pausedId) {
+    const pq = pausedQuizzes.find(p => p.id === pausedId);
+    if (!pq) return;
+
+    const restoredPool = pq.poolIds.map(id => vocabList.find(v => v.id === id)).filter(Boolean);
+    if (restoredPool.length === 0) { deletePausedQuiz(pausedId); return; }
+
+    activePausedId = pq.id;
+    sessionFolder = pq.folderKey;
+    sessionMode = pq.mode;
+    sessionPool = restoredPool;
+    sessionTotal = restoredPool.length;
+    sessionCurrentIdx = Math.min(pq.currentIdx, sessionTotal - 1);
+    sessionScore = pq.score;
+    sessionWrongDetails = pq.wrongDetails || [];
+
+    isQuizInProgress = true;
+    document.getElementById('quiz-setup-box').style.display = 'none';
+    document.getElementById('quiz-result-box').style.display = 'none';
+    document.getElementById('quiz-active-box').style.display = 'flex';
+
+    updateProgressBar(sessionCurrentIdx);
+    renderSessionQuestion();
+  }
+
+  async function startNewQuizSession() {
+    clearTimeout(nextQuestionTimer);
+    sessionFolder = document.getElementById('quiz-folder-select').value;
+    sessionMode = document.getElementById('quiz-mode-select').value;
+    const pool = getWordsByFilter(sessionFolder);
+
+    if (pool.length === 0) { alert('這個範圍裡面目前沒有單字喔！'); return; }
+    if (vocabList.length < 4) { alert('整個單字庫至少需要 4 個單字才能出四選一選項喔！'); return; }
+
+    activePausedId = null;
+    sessionTotal = pool.length;
+    sessionPool = [...pool].sort(() => 0.5 - Math.random());
+    sessionCurrentIdx = 0;
+    sessionScore = 0;
+    sessionWrongDetails = [];
+    isQuizInProgress = true;
+
+    document.getElementById('quiz-setup-box').style.display = 'none';
+    document.getElementById('quiz-result-box').style.display = 'none';
+    document.getElementById('quiz-active-box').style.display = 'flex';
+    updateProgressBar(0);
+
+    if (sessionMode === 'ai_sentence') {
+      const missingWords = sessionPool.filter(w => !w.aiSentence);
+      if (missingWords.length > 0) {
+        const apiKey = document.getElementById('api-key-input').value.trim();
+        if (apiKey) await fetchMissingToeicSentencesNow(missingWords, apiKey);
+      }
+    }
+
+    renderSessionQuestion();
+  }
+
+  async function fetchMissingToeicSentencesNow(words, apiKey) {
+    const questionEl = document.getElementById('question-text');
+    document.getElementById('options-container').innerHTML = '';
+    questionEl.innerHTML = `<span style="font-size:17px; color:var(--morandi-blue-dark);">正在補齊多益核心例句...</span>`;
+
+    try {
+      const wordListStr = words.slice(0, 12).map(w => `${w.en} (${w.zh})`).join(', ');
+      const prompt = `請為以下英文單字各造一個簡單多益例句，挖空成 "____"，附繁體中文翻譯。只回傳純 JSON 陣列：[{"en":"word","sentence":"... ____ ...","translation":"..."}]。單字：${wordListStr}`;
+      const rawText = await callGeminiWithRetry(apiKey, [{ text: prompt }], questionEl);
+      const generated = JSON.parse(rawText);
+      generated.forEach(item => {
+        const target = vocabList.find(v => v.en.toLowerCase() === (item.en || '').toLowerCase());
+        if (target && item.sentence) {
+          target.aiSentence = item.sentence;
+          target.aiTranslation = item.translation || '';
+        }
+      });
+      saveToStorage(true);
+    } catch (err) {}
+  }
+
+  function updateProgressBar(completedCount) {
+    const percent = Math.round((completedCount / sessionTotal) * 100);
+    document.getElementById('progress-fill-bar').style.width = `${percent}%`;
+    document.getElementById('progress-percent').innerText = `${percent}%`;
+    document.getElementById('progress-label').innerText = completedCount < sessionTotal
+      ? `第 ${completedCount + 1} / ${sessionTotal} 題（剩 ${sessionTotal - completedCount} 題）`
+      : `測驗完成！共 ${sessionTotal} 題`;
+  }
+
+  function updateQuizCardMarkButtons(level) {
+    document.getElementById('q-mark-unread').className = 'fc-mark-btn' + (level === 'unread' ? ' active-unread' : '');
+    document.getElementById('q-mark-familiar').className = 'fc-mark-btn' + (level === 'familiar' ? ' active-familiar' : '');
+    document.getElementById('q-mark-unfamiliar').className = 'fc-mark-btn' + (level === 'unfamiliar' ? ' active-unfamiliar' : '');
+    document.getElementById('q-mark-strange').className = 'fc-mark-btn' + (level === 'strange' ? ' active-strange' : '');
+  }
+
+  function markCurrentQuizWord(level) {
+    if (!currentTargetObj) return;
+    const targetInDB = vocabList.find(v => v.id === currentTargetObj.id);
+    if (targetInDB) {
+      targetInDB.markLevel = level;
+      if (level === 'unread' || level === 'familiar') targetInDB.wrongCount = 0;
+      else if (level === 'unfamiliar' && targetInDB.wrongCount < 1) targetInDB.wrongCount = 1;
+      else if (level === 'strange' && targetInDB.wrongCount < 3) targetInDB.wrongCount = 3;
+      currentTargetObj.markLevel = level;
+      saveToStorage(false);
+      updateQuizCardMarkButtons(level);
+    }
+  }
+
+  function renderSessionQuestion() {
+    clearTimeout(nextQuestionTimer);
+    document.getElementById('next-question-action-wrap').style.display = 'none';
+
+    if (sessionCurrentIdx >= sessionTotal) { finishQuizSession(); return; }
+    updateProgressBar(sessionCurrentIdx);
+
+    const questionEl = document.getElementById('question-text');
+    const feedback = document.getElementById('quiz-feedback');
+    const optionsContainer = document.getElementById('options-container');
+    feedback.innerHTML = '';
+    optionsContainer.innerHTML = '';
+    currentTranslation = '';
+
+    currentTargetObj = sessionPool[sessionCurrentIdx];
+    const latestInDB = vocabList.find(v => v.id === currentTargetObj.id) || currentTargetObj;
+    normalizeWordItem(latestInDB);
+    updateQuizCardMarkButtons(latestInDB.markLevel || 'unread');
+
+    let distractorSource = getWordsByFilter(sessionFolder);
+    if (distractorSource.length < 4) distractorSource = vocabList;
+
+    const correctOptText = (sessionMode === 'ai_sentence' || sessionMode === 'zh2en')
+      ? latestInDB.en
+      : latestInDB.zh;
+
+    const distractors = [];
+    const shuffledPool = [...distractorSource, ...vocabList]
+      .filter((w, idx, arr) => w.id !== latestInDB.id && arr.findIndex(x => x.id === w.id) === idx)
+      .sort(() => 0.5 - Math.random());
+
+    for (const candidate of shuffledPool) {
+      const candText = (sessionMode === 'ai_sentence' || sessionMode === 'zh2en')
+        ? candidate.en
+        : candidate.zh;
+      if (candText && candText !== correctOptText && !distractors.includes(candText)) {
+        distractors.push(candText);
+        if (distractors.length === 3) break;
+      }
+    }
+
+    const choices = [correctOptText, ...distractors].sort(() => 0.5 - Math.random());
+    currentAnswer = correctOptText;
+
+    if (sessionMode === 'ai_sentence') {
+      currentTranslation = latestInDB.aiTranslation || '';
+      currentQuestionPrompt = latestInDB.aiSentence || `請選出對應單字：____ (${latestInDB.zh})`;
+      questionEl.innerHTML = `<div style="font-size:18px; line-height:1.6;">${currentQuestionPrompt}</div>`;
+    } else if (sessionMode === 'en2zh') {
+      currentQuestionPrompt = `${latestInDB.en}${latestInDB.pos ? ` (${latestInDB.pos})` : ''}`;
+      questionEl.innerHTML = `${latestInDB.en} ${latestInDB.pos ? `<span style="font-size:15px; color:var(--morandi-blue-dark);">(${latestInDB.pos})</span>` : ''}`;
+    } else if (sessionMode === 'zh2en') {
+      currentQuestionPrompt = latestInDB.zh;
+      questionEl.innerText = latestInDB.zh;
+    } else if (sessionMode === 'audio') {
+      currentQuestionPrompt = `聽力題：${latestInDB.en}`;
+      questionEl.innerHTML = `
+        <div style="font-size:14px; color:var(--text-sub); margin-bottom:10px;">點擊按鈕聽發音，選出正確中文：</div>
+        <button class="audio-btn" onclick="speakWord('${latestInDB.en.replace(/'/g, "\\'")}')">♫ 再聽一次發音</button>
+      `;
+      speakWord(latestInDB.en);
+    }
+
+    choices.forEach(choiceText => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerText = choiceText;
+      btn.onclick = () => checkSessionAnswer(btn, choiceText);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function advanceAfterWrongAnswer() {
+    document.getElementById('next-question-action-wrap').style.display = 'none';
+    renderSessionQuestion();
+  }
+
+  function checkSessionAnswer(btn, selectedVal) {
+    const allBtns = document.querySelectorAll('.option-btn');
+    allBtns.forEach(b => b.disabled = true);
+
+    const feedback = document.getElementById('quiz-feedback');
+    const transHtml = currentTranslation ? `<div class="translation-box">句意：${currentTranslation}</div>` : '';
+
+    if (selectedVal === currentAnswer) {
+      btn.classList.add('correct');
+      sessionScore++;
+      feedback.innerHTML = `<span style="color:#4E6E5D;">答對了！</span>${transHtml}`;
+
+      const targetInDB = vocabList.find(v => v.id === currentTargetObj.id);
+      if (targetInDB && targetInDB.markLevel === 'unread') {
+        targetInDB.markLevel = 'familiar';
+        saveToStorage(false);
+        updateQuizCardMarkButtons('familiar');
+      }
+
+      sessionCurrentIdx++;
+      updateProgressBar(sessionCurrentIdx);
+      if (sessionCurrentIdx < sessionTotal) autoSaveCurrentQuizProgress();
+
+      nextQuestionTimer = setTimeout(() => renderSessionQuestion(), currentTranslation ? 1700 : 850);
+    } else {
+      // 答錯時停止自動跳轉，顯示手動「下一題」按鈕讓使用者確認記憶
+      btn.classList.add('wrong');
+      allBtns.forEach(b => { if (b.innerText === currentAnswer) b.classList.add('correct'); });
+      feedback.innerHTML = `<span style="color:var(--morandi-red-tx);">答錯囉！正確答案：${currentAnswer}</span>${transHtml}`;
+
+      sessionWrongDetails.push({
+        wordId: currentTargetObj.id,
+        questionLabel: currentQuestionPrompt,
+        userPicked: selectedVal,
+        correctAnswer: currentAnswer
+      });
+
+      const targetInDB = vocabList.find(v => v.id === currentTargetObj.id);
+      if (targetInDB) {
+        targetInDB.wrongCount = (targetInDB.wrongCount || 0) + 1;
+        if (targetInDB.wrongCount >= 3) targetInDB.markLevel = 'strange';
+        else targetInDB.markLevel = 'unfamiliar';
+        saveToStorage(false);
+        updateQuizCardMarkButtons(targetInDB.markLevel);
+      }
+
+      sessionCurrentIdx++;
+      updateProgressBar(sessionCurrentIdx);
+      if (sessionCurrentIdx < sessionTotal) autoSaveCurrentQuizProgress();
+
+      document.getElementById('next-question-action-wrap').style.display = 'block';
+    }
+  }
+
+  function finishQuizSession() {
+    isQuizInProgress = false;
+    updateProgressBar(sessionTotal);
+
+    if (activePausedId) {
+      pausedQuizzes = pausedQuizzes.filter(p => p.id !== activePausedId);
+      activePausedId = null;
+    }
+
+    const timeStr = getFormattedNowTime();
+    const modeNames = { 'en2zh': '英翻中', 'zh2en': '中翻英', 'audio': '聽力測驗', 'ai_sentence': 'AI 多益核心例句' };
+    const folderTitle = getFolderDisplayTitle(sessionFolder);
+    const percentScore = sessionTotal > 0 ? Math.round((sessionScore / sessionTotal) * 100) : 0;
+
+    quizHistory.unshift({
+      time: timeStr,
+      folder: folderTitle,
+      mode: modeNames[sessionMode],
+      scoreText: `${sessionScore} / ${sessionTotal}`,
+      percent: percentScore
+    });
+    saveToStorage(true);
+    updateFolderDropdowns();
+
+    document.getElementById('quiz-active-box').style.display = 'none';
+    document.getElementById('quiz-result-box').style.display = 'flex';
+    document.getElementById('result-subtitle').innerText = `${folderTitle} · ${modeNames[sessionMode]}（${timeStr}）`;
+    document.getElementById('gauge-fraction-text').innerText = `答對 ${sessionScore} / ${sessionTotal} 題`;
+
+    const wrongSection = document.getElementById('wrong-review-section');
+    wrongSection.classList.remove('revealed');
+    document.getElementById('wrong-review-list').innerHTML = '';
+
+    animateSemiCircleGauge(percentScore, () => revealWrongWordsReview());
+  }
+
+  function animateSemiCircleGauge(targetPercent, onCompleteCallback) {
+    const arcEl = document.getElementById('gauge-arc-fill');
+    const percentTextEl = document.getElementById('gauge-percent-text');
+    const totalArcLen = 329.87;
+
+    arcEl.style.strokeDashoffset = totalArcLen;
+    percentTextEl.style.color = '#8E473E';
+    percentTextEl.innerText = '0%';
+
+    const duration = 1100;
+    const startTime = performance.now();
+
+    function step(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const currentVal = Math.round(eased * targetPercent);
+
+      if (currentVal > 75) percentTextEl.style.color = '#6E9A84';
+      else if (currentVal > 45) percentTextEl.style.color = '#9A7832';
+      else percentTextEl.style.color = '#8E473E';
+
+      arcEl.style.strokeDashoffset = totalArcLen * (1 - currentVal / 100);
+      percentTextEl.innerText = `${currentVal}%`;
+
+      if (progress < 1) requestAnimationFrame(step);
+      else if (onCompleteCallback) onCompleteCallback();
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  function revealWrongWordsReview() {
+    const wrongSection = document.getElementById('wrong-review-section');
+    const wrongTitle = document.getElementById('wrong-review-title');
+    const wrongListEl = document.getElementById('wrong-review-list');
+    wrongSection.classList.add('revealed');
+
+    if (sessionWrongDetails.length === 0) {
+      wrongTitle.innerText = '本次測驗全對，沒有錯題！';
+      wrongListEl.innerHTML = '';
+      return;
+    }
+
+    wrongTitle.innerText = `本次答錯 ${sessionWrongDetails.length} 題（題目、你的選擇與正確答案）：`;
+    wrongListEl.innerHTML = '';
+
+    sessionWrongDetails.forEach((detail, index) => {
+      const latest = vocabList.find(item => item.id === detail.wordId);
+      const itemDiv = document.createElement('div');
+      itemDiv.className = 'wrong-review-item';
+      itemDiv.style.animation = `fadeSlideIn 0.35s ease ${index * 0.08}s forwards`;
+
+      const levelButtonsHtml = latest ? `
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button type="button" class="level-circle-opt" onclick="setReviewWordLevel(${latest.id}, 'unread')"><span class="circle-sym sym-unread">○</span></button>
+          <button type="button" class="level-circle-opt" onclick="setReviewWordLevel(${latest.id}, 'familiar')"><span class="circle-sym sym-familiar">●</span></button>
+          <button type="button" class="level-circle-opt" onclick="setReviewWordLevel(${latest.id}, 'unfamiliar')"><span class="circle-sym sym-unfamiliar">●</span></button>
+          <button type="button" class="level-circle-opt" onclick="setReviewWordLevel(${latest.id}, 'strange')"><span class="circle-sym sym-strange">●</span></button>
+        </div>
+      ` : '';
+
+      itemDiv.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <div style="font-size:14px; font-weight:bold; color:var(--text-main); line-height:1.45;">
+            題目：${detail.questionLabel}
+          </div>
+          ${levelButtonsHtml}
+        </div>
+        <div class="wrong-answer-compare">
+          <div class="wrong-picked-line">你的選擇（錯）：${detail.userPicked}</div>
+          <div class="right-answer-line">正確答案：${detail.correctAnswer}</div>
+        </div>
+      `;
+      wrongListEl.appendChild(itemDiv);
+    });
+  }
+
+  function setReviewWordLevel(wordId, level) {
+    const targetInDB = vocabList.find(v => v.id === wordId);
+    if (!targetInDB) return;
+    targetInDB.markLevel = level;
+    if (level === 'unread' || level === 'familiar') targetInDB.wrongCount = 0;
+    else if (level === 'unfamiliar' && targetInDB.wrongCount < 1) targetInDB.wrongCount = 1;
+    else if (level === 'strange' && targetInDB.wrongCount < 3) targetInDB.wrongCount = 3;
+    saveToStorage(false);
+  }
+
+  function renderHistoryList() {
+    const listEl = document.getElementById('history-list');
+    if (quizHistory.length === 0) {
+      listEl.innerHTML = `<div class="card" style="text-align:center; color:var(--text-sub); font-size:14px;">目前還沒有測驗紀錄喔。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = '';
+    quizHistory.forEach(h => {
+      listEl.innerHTML += `
+        <div class="history-item">
+          <div>
+            <div style="font-weight:bold; font-size:15px; color:var(--text-main);">${h.folder}（${h.mode}）</div>
+            <div style="font-size:12px; color:var(--text-sub); margin-top:4px;">${h.time} ｜ 答對 ${h.scoreText} 題</div>
+          </div>
+          <div class="history-score">${h.percent}分</div>
+        </div>
+      `;
+    });
+  }
+
+  async function clearHistory() {
+    const ok = await openCustomConfirm('清空測驗紀錄', '確定要清空所有測驗歷史紀錄嗎？');
+    if (!ok) return;
+    quizHistory = [];
+    saveToStorage(true);
+    renderHistoryList();
+  }
+
+  (function setupMobileTouchDrag() {
+    let pressTimer = null;
+    let isTouchDragging = false;
+    let touchPayloadType = null;
+    let touchSourceFolderId = null;
+    let ghostEl = null;
+    let startX = 0, startY = 0;
+
+    function cleanupTouchDrag() {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+      isTouchDragging = false;
+      touchPayloadType = null;
+      touchSourceFolderId = null;
+      if (ghostEl) { ghostEl.remove(); ghostEl = null; }
+      document.querySelectorAll('.folder-tile').forEach(el => el.classList.remove('dragging', 'drag-over'));
+      const rootZone = document.getElementById('drop-root-zone');
+      if (rootZone) rootZone.classList.remove('drag-over');
+    }
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+
+      const speakerBtn = e.target.closest('.music-drag-btn');
+      const folderTile = e.target.closest('.folder-tile[data-folder-id]');
+      if (!speakerBtn && !folderTile) return;
+      if (e.target.closest('.folder-tile-dots')) return;
+
+      pressTimer = setTimeout(() => {
+        isTouchDragging = true;
+        if (navigator.vibrate) navigator.vibrate(25);
+
+        ghostEl = document.createElement('div');
+        ghostEl.className = 'touch-drag-ghost';
+
+        if (speakerBtn) {
+          touchPayloadType = 'speaker';
+          ghostEl.innerText = '♫ 拖曳至資料夾播放';
+        } else {
+          touchPayloadType = 'folder';
+          touchSourceFolderId = folderTile.getAttribute('data-folder-id');
+          folderTile.classList.add('dragging');
+          ghostEl.innerText = folderTile.querySelector('.folder-tile-name')?.innerText || '資料夾';
+        }
+
+        ghostEl.style.left = touch.clientX + 'px';
+        ghostEl.style.top = touch.clientY + 'px';
+        document.body.appendChild(ghostEl);
+      }, 260);
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      if (!isTouchDragging) {
+        if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) clearTimeout(pressTimer);
+        return;
+      }
+
+      e.preventDefault();
+      if (ghostEl) {
+        ghostEl.style.left = touch.clientX + 'px';
+        ghostEl.style.top = touch.clientY + 'px';
+      }
+
+      document.querySelectorAll('.folder-tile').forEach(el => el.classList.remove('drag-over'));
+      const rootZone = document.getElementById('drop-root-zone');
+      if (rootZone) rootZone.classList.remove('drag-over');
+
+      const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (!elemBelow) return;
+
+      const targetTile = elemBelow.closest('.folder-tile[data-folder-id]');
+      if (targetTile && targetTile.getAttribute('data-folder-id') !== touchSourceFolderId) {
+        targetTile.classList.add('drag-over');
+      } else if (touchPayloadType === 'folder' && elemBelow.closest('#drop-root-zone')) {
+        rootZone.classList.add('drag-over');
+      }
+    }, { passive: false });
+
+    document.addEventListener('touchend', (e) => {
+      clearTimeout(pressTimer);
+      if (!isTouchDragging) return;
+
+      const touch = e.changedTouches[0];
+      if (ghostEl) ghostEl.style.display = 'none';
+      const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+
+      if (elemBelow) {
+        const targetTile = elemBelow.closest('.folder-tile[data-folder-id]');
+        const targetFolderId = targetTile ? targetTile.getAttribute('data-folder-id') : null;
+
+        if (touchPayloadType === 'speaker' && targetFolderId) {
+          startPlayingFolderAudio(targetFolderId);
+        } else if (touchPayloadType === 'folder') {
+          if (targetFolderId && targetFolderId !== touchSourceFolderId && !isDescendantFolder(touchSourceFolderId, targetFolderId)) {
+            const sourceObj = folders.find(f => f.id === touchSourceFolderId);
+            if (sourceObj) {
+              sourceObj.parentId = targetFolderId;
+              saveToStorage(true);
+              updateFolderDropdowns();
+              renderMainFolderPage();
+            }
+          } else if (elemBelow.closest('#drop-root-zone')) {
+            const sourceObj = folders.find(f => f.id === touchSourceFolderId);
+            if (sourceObj) {
+              sourceObj.parentId = null;
+              saveToStorage(true);
+              updateFolderDropdowns();
+              renderMainFolderPage();
+            }
+          }
+        }
+      }
+
+      const blockClickOnce = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+      document.addEventListener('click', blockClickOnce, { capture: true, once: true });
+      setTimeout(() => document.removeEventListener('click', blockClickOnce, { capture: true }), 100);
+      cleanupTouchDrag();
+    });
+
+    document.addEventListener('touchcancel', cleanupTouchDrag);
+  })();
+
+  initDatabaseAndMigrate();
+</script>
+
+</body>
+</html>
